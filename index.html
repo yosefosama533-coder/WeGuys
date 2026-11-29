@@ -617,6 +617,10 @@
         };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         window.weGuysAuth = firebase.auth();
+        // Use first-party local persistence so Safari can retain the signed-in session.
+        // Configure it once at startup; keep Google sign-in as a popup (not redirect).
+        window.weGuysAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+            .catch(error => console.warn('Auth persistence setup:', error));
         window.weGuysDb = firebase.firestore();
         window.WE_GUYS_OWNER_UID = "V26t3Cwa1LWyEllYK1zx9vUbqx32";
     </script>
@@ -1626,8 +1630,21 @@
 
         // ===== FIREBASE AUTH + LIVE GAME SYNC =====
         async function signInWithGoogle() {
-            try { const provider = new firebase.auth.GoogleAuthProvider(); await window.weGuysAuth.signInWithPopup(provider); }
-            catch (e) { const box=document.getElementById('loginError'); if(box) box.textContent='تعذر تسجيل الدخول بجوجل: '+(e.message || e); }
+            const box = document.getElementById('loginError');
+            if (box) box.textContent = '';
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                // Popup avoids the redirect state/sessionStorage failure seen in Safari.
+                await window.weGuysAuth.signInWithPopup(provider);
+            } catch (e) {
+                console.error('We Guys Google sign-in:', e);
+                let message = e.message || String(e);
+                if (e.code === 'auth/popup-blocked') message = 'Safari منع نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مرة أخرى.';
+                else if (e.code === 'auth/unauthorized-domain') message = 'رابط الموقع غير مضاف إلى Authorized domains في Firebase Authentication.';
+                else if (e.code === 'auth/operation-not-allowed') message = 'فعّل مزوّد Google من Firebase Authentication ثم حاول مرة أخرى.';
+                if (box) box.textContent = 'تعذر تسجيل الدخول بجوجل: ' + message;
+            }
         }
         async function signInAsGuest() {
             try { await window.weGuysAuth.signInAnonymously(); }
