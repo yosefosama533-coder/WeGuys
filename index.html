@@ -230,6 +230,9 @@ body:not(.home-active) .app-header { display:none !important; }
         /* ===== PREMIUM LOGIN GATE ===== */
         .login-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:22px;background:radial-gradient(ellipse at 50% 35%,#381078 0%,#16052f 48%,#070510 100%);color:#fff;transition:opacity .65s ease,visibility .65s ease}
         .login-gate.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.login-options,.login-foot{display:none}
+.login-gate.needs-login .login-options,.login-gate.needs-login .login-foot{display:block}
+.login-gate.auth-splash .login-options,.login-gate.auth-splash .login-foot{display:none}
         .login-gate::before,.login-gate::after{content:"";position:absolute;width: min(90vw,650px);aspect-ratio:1;border-radius:50%;filter:blur(2px);pointer-events:none}
         .login-gate::before{border:1px solid rgba(193,54,255,.38);box-shadow:0 0 70px rgba(173,0,255,.28),inset 0 0 70px rgba(173,0,255,.18);animation:loginOrbit 14s linear infinite}
         .login-gate::after{width:min(70vw,480px);background:radial-gradient(circle,rgba(119,28,255,.2),transparent 68%);animation:loginPulse 4s ease-in-out infinite}
@@ -371,6 +374,15 @@ body:not(.home-active) .app-header { display:none !important; }
         .hg-modal-card h3{margin:0 0 12px;color:#302044}.hg-note{font-size:12px;color:#81778d;line-height:1.6}
         @media(min-width:520px){.hg-seats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
+    
+        .hg-mode-choice{display:grid;grid-template-columns:1fr;gap:14px;margin:18px 0}
+        .hg-mode-card{border:1px solid #e6def1;border-radius:20px;background:linear-gradient(145deg,#fff,#f4effb);padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#34204f;font-family:inherit;cursor:pointer;box-shadow:0 7px 22px #3b236015}
+        .hg-mode-card:active{transform:scale(.98)}
+        .hg-mode-icon{font-size:38px}
+        .hg-mode-card strong{font-size:18px}
+        .hg-mode-card small{font-size:12px;color:#857b94}
+        @media(min-width:520px){.hg-mode-choice{grid-template-columns:1fr 1fr}}
+
     </style>
 </head>
 <body class="home-active">
@@ -479,17 +491,31 @@ body:not(.home-active) .app-header { display:none !important; }
         </div>
     </div>
 
-    <!-- GAME SETUP SCREEN -->
+    
+    <!-- اختيار طريقة لعب اللهو الخفي -->
     <div id="screenSetup" class="screen">
         <button class="back-btn" onclick="showScreen('screenHome')">← رجوع</button>
-        <h2 class="section-title">⚙️ إعدادات اللعبة</h2>
-
-        <div class="hg-online-entry">
-            <button class="hg-action" onclick="hgShowRoomOptions()">🌐 لعب أونلاين</button>
-            <button class="hg-action secondary" onclick="hgStartLocalMode()">🎮 لعب على نفس الجهاز</button>
+        <h2 class="section-title">🕵️ اللهو الخفي</h2>
+        <div class="hg-mode-choice">
+            <button class="hg-mode-card" onclick="hgOpenOnlineHub()">
+                <span class="hg-mode-icon">🌐</span>
+                <strong>لعب أونلاين</strong>
+                <small>غرف مع لاعبين آخرين</small>
+            </button>
+            <button class="hg-mode-card" onclick="hgStartLocalMode()">
+                <span class="hg-mode-icon">🎮</span>
+                <strong>على نفس الجهاز</strong>
+                <small>العبوا مع بعض على جهاز واحد</small>
+            </button>
         </div>
-        <div id="hiddenRoomPanel" class="hg-panel">
-            <h3 style="margin:0 0 10px">غرف اللهو الخفي</h3>
+    </div>
+
+    <!-- واجهة الأونلاين المستقلة داخل لعبة اللهو الخفي -->
+    <div id="screenHiddenOnline" class="screen">
+        <button class="back-btn" onclick="showScreen('screenSetup')">← رجوع</button>
+        <h2 class="section-title">🌐 اللهو الخفي — لعب أونلاين</h2>
+        <div class="hg-panel">
+            <h3 style="margin:0 0 12px">اختار طريقة دخولك</h3>
             <div class="hg-inline">
                 <button class="hg-action" onclick="hgCreateRoom()">إنشاء غرفة</button>
                 <button class="hg-action secondary" onclick="hgJoinRandom()">دخول عشوائي</button>
@@ -497,9 +523,14 @@ body:not(.home-active) .app-header { display:none !important; }
             <label for="hgRoomId">الدخول بكود الغرفة</label>
             <input id="hgRoomId" class="hg-field" inputmode="numeric" placeholder="اكتب ID الغرفة">
             <button class="hg-action" style="width:100%" onclick="hgJoinById()">بحث ودخول</button>
-            <p class="hg-note">تقدر تنشئ غرفة 6 أو 8 مقاعد، وتبدأ الجولة عند وجود 4 لاعبين على الأقل.</p>
+            <p class="hg-note">الغرف هنا منفصلة عن اللعب على نفس الجهاز. تبدأ الجولة من 4 لاعبين.</p>
         </div>
+    </div>
 
+    <!-- GAME SETUP SCREEN -->
+    <div id="screenHiddenLocalSetup" class="screen">
+        <button class="back-btn" onclick="showScreen('screenHome')">← رجوع</button>
+        <h2 class="section-title">⚙️ إعدادات اللعبة</h2>
 
         <div class="setup-card">
             <h3>👥 عدد اللاعبين</h3>
@@ -719,91 +750,83 @@ body:not(.home-active) .app-header { display:none !important; }
 
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
     <script>
-        // ===== اللهو الخفي: واجهات الغرف داخل اللعبة =====
-        const hgRoom = {active:false, owner:true, seats:6, players:[], mic:false, password:'', roomId:''};
-        function hgShowRoomOptions(){
-            const panel=document.getElementById('hiddenRoomPanel');
-            if(panel) panel.style.display=panel.style.display==='block'?'none':'block';
+        // ===== اللهو الخفي: غرف مشتركة لحظياً عبر Firestore =====
+        const hgRoom = {active:false, owner:false, seats:6, players:[], mic:false, password:'', roomId:'', ref:null, unsubscribe:null};
+        function hgCurrentUser(){
+            const u=window.weGuysAuth && window.weGuysAuth.currentUser;
+            if(!u) throw new Error('سجّل الدخول أولاً قبل دخول الغرف');
+            return {uid:u.uid,name:u.displayName||u.email||'لاعب',photo:u.photoURL||''};
         }
-        function hgStartLocalMode(){
-            const panel=document.getElementById('hiddenRoomPanel');
-            if(panel) panel.style.display='none';
-            showGameSetup();
-            const names=document.getElementById('playerNamesContainer');
-            if(names) names.scrollIntoView({behavior:'smooth',block:'center'});
+        function hgRoomRef(id){return window.weGuysDb.collection('hiddenGameRooms').doc(String(id));}
+        function hgStopRoomListener(){if(hgRoom.unsubscribe){hgRoom.unsubscribe();hgRoom.unsubscribe=null;}}
+        function hgWatchRoom(id){
+            hgStopRoomListener(); hgRoom.ref=hgRoomRef(id);
+            hgRoom.unsubscribe=hgRoom.ref.onSnapshot(doc=>{
+                if(!doc.exists){alert('الغرفة اتقفلت أو لم تعد موجودة');hgLeaveRoom(false);return;}
+                const d=doc.data();hgRoom.roomId=doc.id;hgRoom.seats=d.seats||6;hgRoom.players=d.players||[];hgRoom.password=d.password||'';
+                hgRoom.owner=d.ownerId===hgCurrentUser().uid;
+                const me=hgRoom.players.find(x=>x.uid===hgCurrentUser().uid);hgRoom.mic=!!(me&&me.mic);
+                hgRenderRoom();
+                if(d.status==='playing')document.getElementById('hgRoomStatus').textContent='اللعبة بدأت · '+hgRoom.players.length+' لاعبين';
+            },e=>{console.error(e);alert('فشل الاتصال بالغرفة: '+(e.message||e));});
         }
-        function hgCreateRoom(){
-            hgRoom.active=true; hgRoom.owner=true; hgRoom.seats=6; hgRoom.players=[];
-            hgRoom.roomId=String(Math.floor(100000+Math.random()*900000));
-            hgRoom.players.push({name:(window.weGuysAuth?.currentUser?.displayName||'أنت'),photo:(window.weGuysAuth?.currentUser?.photoURL||''),mic:false,me:true});
-            document.getElementById('hgSeatCount').value='6';
-            document.getElementById('hgRoomPassword').value='';
-            hgRenderRoom(); showScreen('screenHiddenRoom');
+        async function hgRoomTransaction(change){
+            if(!hgRoom.ref)throw new Error('مفيش غرفة مفتوحة');
+            return window.weGuysDb.runTransaction(async tx=>{
+                const snap=await tx.get(hgRoom.ref);if(!snap.exists)throw new Error('الغرفة غير موجودة');
+                const patch=change(snap.data());if(patch)tx.update(hgRoom.ref,patch);
+            });
         }
-        function hgJoinRandom(){
-            // Preview flow: opens an available-room-style lobby without claiming live matchmaking.
-            hgRoom.active=true; hgRoom.owner=false; hgRoom.seats=6; hgRoom.players=[{name:'أنت',photo:'',mic:false,me:true}];
-            hgRoom.roomId='RANDOM'; hgRenderRoom(); showScreen('screenHiddenRoom');
+        function hgShowRoomOptions(){hgOpenOnlineHub();}
+        function hgOpenOnlineHub(){showScreen('screenHiddenOnline');}
+        function hgStartLocalMode(){showScreen('screenHiddenLocalSetup');updatePlayerInputs();const n=document.getElementById('playerNamesContainer');if(n)n.scrollIntoView({behavior:'smooth',block:'center'});}
+        async function hgCreateRoom(){
+            try{
+                const me=hgCurrentUser();let id,ref,created=false;
+                for(let i=0;i<10&&!created;i++){
+                    id=String(Math.floor(100000+Math.random()*900000));ref=hgRoomRef(id);
+                    await window.weGuysDb.runTransaction(async tx=>{const old=await tx.get(ref);if(old.exists)return;tx.set(ref,{roomId:id,ownerId:me.uid,seats:6,players:[{uid:me.uid,name:me.name,photo:me.photo,mic:false}],password:'',isPrivate:false,status:'waiting',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});created=true;});
+                }
+                if(!created)throw new Error('تعذر إنشاء رقم غرفة فريد');
+                hgRoom.active=true;hgRoom.roomId=id;hgRoom.ref=ref;hgRoom.owner=true;hgWatchRoom(id);showScreen('screenHiddenRoom');
+            }catch(e){console.error(e);alert('تعذر إنشاء الغرفة: '+(e.message||e));}
         }
-        function hgJoinById(){
-            const id=(document.getElementById('hgRoomId').value||'').trim();
-            if(!/^\d{6}$/.test(id)){alert('اكتب ID مكوّن من 6 أرقام');return;}
-            hgRoom.active=true; hgRoom.owner=false; hgRoom.seats=6; hgRoom.players=[{name:'أنت',photo:'',mic:false,me:true}];
-            hgRoom.roomId=id; hgRenderRoom(); showScreen('screenHiddenRoom');
+        async function hgJoinRandom(){
+            try{
+                const me=hgCurrentUser(),q=await window.weGuysDb.collection('hiddenGameRooms').where('status','==','waiting').where('isPrivate','==',false).limit(40).get();
+                const found=q.docs.find(x=>{const d=x.data(),ps=d.players||[];return ps.length<(d.seats||6)&&!ps.some(p=>p.uid===me.uid);});
+                if(!found){alert('مفيش غرفة عامة متاحة حالياً');return;}await hgJoinExistingRoom(found.id,'');
+            }catch(e){console.error(e);alert('تعذر البحث عن غرفة: '+(e.message||e));}
+        }
+        async function hgJoinById(){
+            const id=(document.getElementById('hgRoomId').value||'').trim();if(!/^\d{6}$/.test(id)){alert('اكتب ID مكوّن من 6 أرقام');return;}
+            try{const snap=await hgRoomRef(id).get();if(!snap.exists){alert('الغرفة غير موجودة');return;}const d=snap.data();let pass='';if(d.isPrivate){pass=prompt('اكتب كلمة مرور الغرفة (4 أرقام)')||'';if(pass!==d.password){alert('كلمة المرور غير صحيحة');return;}}await hgJoinExistingRoom(id,pass);}
+            catch(e){console.error(e);alert('تعذر دخول الغرفة: '+(e.message||e));}
+        }
+        async function hgJoinExistingRoom(id,pass){
+            const me=hgCurrentUser(),ref=hgRoomRef(id);
+            await window.weGuysDb.runTransaction(async tx=>{const snap=await tx.get(ref);if(!snap.exists)throw new Error('الغرفة غير موجودة');const d=snap.data(),ps=(d.players||[]).slice();if(d.status!=='waiting')throw new Error('اللعبة بدأت بالفعل');if(d.isPrivate&&pass!==d.password)throw new Error('كلمة المرور غير صحيحة');if(ps.some(p=>p.uid===me.uid))return;if(ps.length>=(d.seats||6))throw new Error('الغرفة ممتلئة');ps.push({uid:me.uid,name:me.name,photo:me.photo,mic:false});tx.update(ref,{players:ps,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});
+            hgRoom.active=true;hgRoom.roomId=id;hgRoom.ref=ref;hgWatchRoom(id);showScreen('screenHiddenRoom');
         }
         function hgRenderRoom(){
-            const grid=document.getElementById('hgSeatGrid'); if(!grid)return;
-            document.getElementById('hgRoomMeta').textContent='ID: '+hgRoom.roomId+' · '+hgRoom.seats+' مقاعد';
-            grid.innerHTML='';
-            for(let i=0;i<hgRoom.seats;i++){
-                const p=hgRoom.players[i], seat=document.createElement('div');
-                seat.className='hg-seat'+(p&&p.mic?' speaking':'');
-                const photo=document.createElement('div');photo.className='hg-seat-photo';
-                if(p&&p.photo){const img=document.createElement('img');img.src=p.photo;img.alt='';img.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';photo.appendChild(img);}
-                else photo.textContent=p?'👤':'+';
-                if(p&&!p.mic){const mute=document.createElement('span');mute.className='hg-mute-mark';mute.textContent='×';mute.title='الميكروفون مغلق';photo.appendChild(mute);}
-                seat.append(photo);
-                const name=document.createElement('div');name.className='hg-seat-name';name.textContent=p?(p.name+(p.me?' (أنت)':'')):'مقعد فارغ';
-                seat.append(name);
-                if(!p){const empty=document.createElement('div');empty.className='hg-seat-empty-label';empty.textContent='اضغط للانضمام';seat.append(empty);seat.style.cursor='pointer';seat.onclick=()=>hgTakeSeat(i);}
-                grid.append(seat);
+            const grid=document.getElementById('hgSeatGrid');if(!grid)return;document.getElementById('hgRoomMeta').textContent='ID: '+hgRoom.roomId+' · '+hgRoom.seats+' مقاعد';grid.innerHTML='';
+            for(let i=0;i<hgRoom.seats;i++){const p=hgRoom.players[i],seat=document.createElement('div');seat.className='hg-seat'+(p&&p.mic?' speaking':'');const photo=document.createElement('div');photo.className='hg-seat-photo';
+                if(p&&p.photo){const img=document.createElement('img');img.src=p.photo;img.alt='';img.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';photo.appendChild(img);}else photo.textContent=p?'👤':'+';
+                if(p&&!p.mic){const mute=document.createElement('span');mute.className='hg-mute-mark';mute.textContent='×';mute.title='الميكروفون مغلق';photo.appendChild(mute);}seat.append(photo);
+                const name=document.createElement('div');name.className='hg-seat-name';name.textContent=p?(p.name+(p.uid===hgCurrentUser().uid?' (أنت)':'')):'مقعد فارغ';seat.append(name);
+                if(!p){const empty=document.createElement('div');empty.className='hg-seat-empty-label';empty.textContent='اضغط للانضمام';seat.append(empty);seat.style.cursor='pointer';seat.onclick=()=>hgTakeSeat();}grid.append(seat);
             }
             const mic=document.getElementById('hgMicButton');mic.classList.toggle('muted',!hgRoom.mic);mic.setAttribute('aria-label',hgRoom.mic?'إغلاق الميكروفون':'فتح الميكروفون');
-            document.getElementById('hgRoomStatus').textContent=hgRoom.players.length+' / '+hgRoom.seats+' لاعبين · تبدأ اللعبة من 4 لاعبين';
-            document.getElementById('hgStartButton').disabled=hgRoom.players.length<4;
-            document.getElementById('hgStartButton').style.opacity=hgRoom.players.length<4?'.5':'1';
+            document.getElementById('hgRoomStatus').textContent=hgRoom.players.length+' / '+hgRoom.seats+' لاعبين · يبدأ اللعب من 4 إلى 8';
+            const canStart=hgRoom.players.length>=4&&hgRoom.players.length<=8&&hgRoom.owner;document.getElementById('hgStartButton').disabled=!canStart;document.getElementById('hgStartButton').style.opacity=canStart?'1':'.5';
         }
-        function hgTakeSeat(index){
-            if(hgRoom.players.length>=hgRoom.seats)return;
-            hgRoom.players[index]={name:'لاعب '+(index+1),photo:'',mic:false,me:false};hgRenderRoom();
-        }
-        function hgToggleMic(){
-            hgRoom.mic=!hgRoom.mic;
-            const me=hgRoom.players.find(p=>p&&p.me);if(me)me.mic=hgRoom.mic;
-            hgRenderRoom();
-        }
-        function hgOpenSettings(){
-            document.getElementById('hgSeatCount').value=String(hgRoom.seats);
-            document.getElementById('hgRoomPassword').value=hgRoom.password;
-            document.getElementById('hgSettingsModal').classList.add('open');
-        }
+        async function hgTakeSeat(){try{const me=hgCurrentUser();await hgRoomTransaction(d=>{const ps=(d.players||[]).slice();if(ps.some(p=>p.uid===me.uid))return null;if(ps.length>=(d.seats||6))throw new Error('الغرفة ممتلئة');ps.push({uid:me.uid,name:me.name,photo:me.photo,mic:false});return {players:ps,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};});}catch(e){alert(e.message||e);}}
+        async function hgToggleMic(){try{const me=hgCurrentUser(),next=!hgRoom.mic;await hgRoomTransaction(d=>({players:(d.players||[]).map(p=>p.uid===me.uid?{...p,mic:next}:p),updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));}catch(e){alert('تعذر تحديث المايك: '+(e.message||e));}}
+        function hgOpenSettings(){document.getElementById('hgSeatCount').value=String(hgRoom.seats);document.getElementById('hgRoomPassword').value=hgRoom.password;document.getElementById('hgSettingsModal').classList.add('open');}
         function hgCloseSettings(){document.getElementById('hgSettingsModal').classList.remove('open');}
-        function hgSaveRoomSettings(){
-            if(!hgRoom.owner){alert('إعدادات الغرفة متاحة للمالك فقط');return;}
-            const pass=document.getElementById('hgRoomPassword').value.trim();
-            if(pass&&!/^\d{4}$/.test(pass)){alert('كلمة المرور لازم تكون 4 أرقام');return;}
-            hgRoom.seats=Number(document.getElementById('hgSeatCount').value);
-            if(hgRoom.players.length>hgRoom.seats){alert('عدد اللاعبين الحالي أكبر من عدد المقاعد');return;}
-            hgRoom.password=pass;hgCloseSettings();hgRenderRoom();
-        }
-        function hgStartRoomGame(){
-            if(hgRoom.players.length<4){alert('اللعبة تحتاج 4 لاعبين على الأقل');return;}
-            alert('واجهة بدء الجولة جاهزة للربط بمزامنة Firebase. اللعب الجماعي الفعلي لم يُفعّل بعد.');
-        }
-        function hgLeaveRoom(){
-            hgRoom.active=false;hgRoom.mic=false;hgRoom.password='';hgRoom.players=[];hgRoom.roomId='';
-            hgCloseSettings();showScreen('screenSetup');
-        }
+        async function hgSaveRoomSettings(){try{const me=hgCurrentUser(),pass=document.getElementById('hgRoomPassword').value.trim(),seats=Number(document.getElementById('hgSeatCount').value);if(pass&&!/^\d{4}$/.test(pass)){alert('كلمة المرور لازم تكون 4 أرقام');return;}if(![6,8].includes(seats)){alert('اختار 6 أو 8 مقاعد');return;}await hgRoomTransaction(d=>{if(d.ownerId!==me.uid)throw new Error('إعدادات المالك فقط');if((d.players||[]).length>seats)throw new Error('عدد اللاعبين أكبر من المقاعد الجديدة');return {seats,password:pass,isPrivate:!!pass,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};});hgCloseSettings();}catch(e){alert(e.message||e);}}
+        async function hgStartRoomGame(){try{const me=hgCurrentUser();await hgRoomTransaction(d=>{if(d.ownerId!==me.uid)throw new Error('مالك الغرفة فقط يبدأ اللعبة');const n=(d.players||[]).length;if(n<4||n>8)throw new Error('اللعبة تبدأ من 4 إلى 8 لاعبين');return {status:'playing',startedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};});}catch(e){alert(e.message||e);}}
+        async function hgLeaveRoom(returnToHub=true){try{hgStopRoomListener();if(hgRoom.ref){const me=window.weGuysAuth&&window.weGuysAuth.currentUser;if(me)await window.weGuysDb.runTransaction(async tx=>{const snap=await tx.get(hgRoom.ref);if(!snap.exists)return;const d=snap.data(),ps=(d.players||[]).filter(p=>p.uid!==me.uid);if(d.ownerId===me.uid||ps.length===0)tx.delete(hgRoom.ref);else tx.update(hgRoom.ref,{players:ps,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});}}catch(e){console.warn('Leave room',e);}hgRoom.active=false;hgRoom.mic=false;hgRoom.password='';hgRoom.players=[];hgRoom.roomId='';hgRoom.ref=null;hgRoom.owner=false;hgCloseSettings();if(returnToHub)showScreen('screenHiddenOnline');}
 
     </script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -2088,7 +2111,17 @@ body:not(.home-active) .app-header { display:none !important; }
             const loginGate=document.getElementById('loginGate');
             const loginError=document.getElementById('loginError');
             const isOwner=!!user && user.uid===window.WE_GUYS_OWNER_UID;
-            if (loginGate) loginGate.classList.toggle('is-hidden', !!user);
+            if (loginGate) {
+                loginGate.classList.remove('needs-login','auth-splash','is-hidden');
+                if (user) {
+                    loginGate.classList.add('auth-splash');
+                    if (window.__weGuysSplashTimer) clearTimeout(window.__weGuysSplashTimer);
+                    window.__weGuysSplashTimer = setTimeout(() => loginGate.classList.add('is-hidden'), 2200);
+                } else {
+                    if (window.__weGuysSplashTimer) clearTimeout(window.__weGuysSplashTimer);
+                    loginGate.classList.add('needs-login');
+                }
+            }
             if (loginError) loginError.textContent='';
             if (adminBtn) adminBtn.style.display=isOwner?'inline-flex':'none';
             if (mainNav) mainNav.style.display=user?'grid':'none';
