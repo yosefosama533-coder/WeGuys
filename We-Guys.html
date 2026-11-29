@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>We Guys - الألعاب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { 
+            --primary: #C9A84C; 
+            --primary-dark: #A68B3C; 
+            --primary-light: #E8D5A3;
+            --card-bg: #FFFFFF; 
+            --card-border: rgba(201, 168, 76, 0.2); 
+            --bg: #FAFAFA;
+            --bg-gradient: linear-gradient(180deg, #FFFFFF 0%, #FFFDF7 50%, #FFF8E7 100%);
+            --text-dark: #1A1A2E;
+            --text-medium: #4A4A6A;
+            --text-light: #8A8AA0;
+            --shadow-soft: 0 4px 20px rgba(0,0,0,0.06);
+            --shadow-gold: 0 8px 30px rgba(201,168,76,0.15);
+        }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg-gradient); min-height: 100vh; color: var(--text-dark); overflow-x: hidden; padding-bottom: 105px; }
+
+        .app-header { 
+            background: #FFFFFF; 
+            padding: 15px 20px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            box-shadow: var(--shadow-soft); 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            border-bottom: 1px solid var(--card-border);
+        }
+        .logo-section { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { font-size: 2rem; background: linear-gradient(135deg, var(--primary), var(--primary-light), var(--primary-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        .logo-text { font-size: 1.6rem; font-weight: 900; letter-spacing: 1px; background: linear-gradient(135deg, var(--primary), var(--primary-light), var(--primary-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .screen { display: none; animation: fadeIn 0.4s ease; padding: 20px; max-width: 600px; margin: 0 auto; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ===== HOME SCREEN ===== */
+        .home-welcome { text-align: center; padding: 20px 0 30px; }
+        .home-welcome h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 5px; }
+        .home-welcome h2 span { background: linear-gradient(135deg, var(--primary), var(--primary-light), var(--primary-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .home-welcome p { color: var(--text-light); font-size: 0.95rem; }
+
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; margin-top: 25px; }
+        .section-header h3 { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .section-header h3 i { color: var(--primary); }
+
+        .games-grid { display: flex; flex-direction: column; gap: 18px; padding: 10px 0; }
+        .game-card-wrapper { perspective: 1000px; transform-style: preserve-3d; }
+        .game-card { 
+            background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 24px; padding: 0; 
+            text-align: right; cursor: pointer; transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1); 
+            position: relative; overflow: hidden; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04), 0 10px 20px rgba(0,0,0,0.06), 0 20px 40px rgba(201,168,76,0.08);
+            transform-style: preserve-3d; transform: rotateX(2deg); display: flex; align-items: center; min-height: 130px;
+        }
+        .game-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 50%, rgba(201,168,76,0.05) 100%);
+            pointer-events: none; z-index: 2; border-radius: 24px;
+        }
+        .game-card:hover { transform: rotateX(0deg) translateY(-8px) scale(1.02); border-color: var(--primary); box-shadow: 0 8px 15px rgba(0,0,0,0.08), 0 20px 40px rgba(201,168,76,0.15), 0 30px 60px rgba(201,168,76,0.1); }
+        .game-card-inner { padding: 20px 25px; position: relative; z-index: 1; display: flex; align-items: center; gap: 20px; width: 100%; }
+        .game-icon-3d { width: 90px; height: 90px; flex-shrink: 0; position: relative; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1); }
+        .game-card:hover .game-icon-3d { transform: translateZ(20px) rotateY(-10deg) scale(1.1); }
+        .game-icon-3d .icon-front {
+            width: 100%; height: 100%; border-radius: 22px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            display: flex; align-items: center; justify-content: center; font-size: 2.8rem;
+            box-shadow: 0 8px 20px rgba(201,168,76,0.3), 0 4px 8px rgba(0,0,0,0.1), inset 0 2px 4px rgba(255,255,255,0.3);
+            position: relative; transform: translateZ(10px); overflow: hidden;
+        }
+        .game-icon-3d .icon-front .game-img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        .game-icon-3d, .game-icon-3d .icon-front { width: 100px; height: 100px; }
+        .admin-form { background:#fff; border:1px solid var(--card-border); border-radius:20px; padding:18px; margin-bottom:18px; box-shadow:var(--shadow-soft); }
+        .admin-input { width:100%; padding:13px 15px; border:1px solid var(--card-border); border-radius:12px; margin:8px 0 12px; font:inherit; background:#fff; color:var(--text-dark); }
+        .admin-action { border:0; border-radius:12px; padding:11px 16px; margin:4px; font:700 14px 'Cairo'; color:#fff; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); cursor:pointer; }
+        .admin-action.danger { background:linear-gradient(135deg,#e74c3c,#c0392b); }
+        .admin-game-row { display:flex; align-items:center; gap:12px; background:#fff; padding:12px; border:1px solid var(--card-border); border-radius:14px; margin:8px 0; }
+        .admin-game-row img { width:54px; height:54px; object-fit:cover; border-radius:10px; }
+        .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:500; display:flex; justify-content:center; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.97); border-top:1px solid var(--card-border); box-shadow:0 -5px 22px rgba(0,0,0,.08); }
+        .bottom-nav button { width:min(600px,100%); border:0; border-radius:15px; padding:12px; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font:800 15px 'Cairo'; cursor:pointer; }
+        .bottom-nav button i { margin-left:8px; }
+        .game-icon-3d .icon-side { position: absolute; bottom: -8px; left: 8px; right: -8px; height: 16px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); border-radius: 0 0 22px 22px; transform: rotateX(-60deg); transform-origin: top; opacity: 0.6; filter: blur(2px); }
+        .game-icon-3d .icon-shadow { position: absolute; bottom: -15px; left: 10%; width: 80%; height: 20px; background: radial-gradient(ellipse, rgba(201,168,76,0.3) 0%, transparent 70%); border-radius: 50%; transform: rotateX(80deg); }
+        .game-card .game-info { flex: 1; text-align: right; }
+        .game-card .game-name { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; color: var(--text-dark); transition: transform 0.3s; }
+        .game-card:hover .game-name { transform: translateX(-5px); }
+        .game-card .game-desc { font-size: 0.85rem; color: var(--text-light); line-height: 1.5; }
+        .game-card .game-play-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 18px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; border-radius: 20px; font-size: 0.8rem; font-weight: 700; opacity: 0; transform: translateY(10px); transition: all 0.4s; }
+        .game-card:hover .game-play-btn { opacity: 1; transform: translateY(0); }
+        .game-card.featured { background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(232,213,163,0.05)); border-color: rgba(201,168,76,0.3); box-shadow: 0 4px 6px rgba(0,0,0,0.04), 0 10px 20px rgba(0,0,0,0.06), 0 20px 40px rgba(201,168,76,0.12), inset 0 0 30px rgba(201,168,76,0.03); }
+        .game-card.featured .game-icon-3d .icon-front { background: linear-gradient(135deg, #FFD700, var(--primary), var(--primary-dark)); box-shadow: 0 8px 25px rgba(201,168,76,0.4), 0 4px 10px rgba(0,0,0,0.15), inset 0 2px 4px rgba(255,255,255,0.4); }
+        .hot-badge { position: absolute; top: 12px; left: 12px; background: linear-gradient(135deg, #FF6B35, #FF8C42); color: #fff; padding: 4px 12px; border-radius: 12px; font-size: 0.7rem; font-weight: 800; animation: pulse 1.5s infinite; box-shadow: 0 4px 12px rgba(255,107,53,0.4); z-index: 10; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .category-bar { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0 20px; margin-bottom: 5px; }
+        .category-item { flex: 1; max-width: 80px; aspect-ratio: 1; background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 18px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1); box-shadow: var(--shadow-soft); position: relative; overflow: hidden; }
+        .category-item::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(135deg, var(--primary), var(--primary-light), var(--primary-dark)); opacity: 0; transition: opacity 0.3s; }
+        .category-item:hover { border-color: var(--primary); transform: translateY(-6px) scale(1.05); box-shadow: var(--shadow-gold); }
+        .category-item:hover::before { opacity: 1; }
+        .category-item.active { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-color: var(--primary); color: #fff; box-shadow: 0 8px 25px rgba(201,168,76,0.35); transform: translateY(-4px); }
+        .category-item.active::before { opacity: 1; background: rgba(255,255,255,0.5); }
+        .category-item.active .cat-icon { background: rgba(255,255,255,0.2); color: #fff; }
+        .category-item.active .cat-name { color: #fff; }
+        .cat-icon { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(232,213,163,0.2)); display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--primary-dark); transition: all 0.3s; box-shadow: 0 2px 8px rgba(201,168,76,0.15); }
+        .cat-name { font-weight: 700; font-size: 0.7rem; color: var(--text-dark); text-align: center; line-height: 1.2; transition: all 0.3s; }
+
+        /* ===== GAME SETUP SCREEN ===== */
+        .setup-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 25px; margin-bottom: 20px; box-shadow: var(--shadow-soft); }
+        .setup-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 15px; color: var(--text-dark); }
+        .player-count { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .count-btn { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--card-border); background: var(--card-bg); color: var(--text-dark); font-size: 1.2rem; font-weight: 900; font-family: 'Cairo', sans-serif; cursor: pointer; transition: all 0.3s; }
+        .count-btn:hover, .count-btn.active { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-color: var(--primary); color: #fff; box-shadow: 0 4px 15px rgba(201,168,76,0.3); transform: scale(1.1); }
+        .categories-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .cat-btn { padding: 20px 10px; border-radius: 14px; border: 2px solid var(--card-border); background: var(--card-bg); color: var(--text-dark); font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.3s; }
+        .cat-btn:hover, .cat-btn.active { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-color: var(--primary); color: #fff; box-shadow: 0 4px 15px rgba(201,168,76,0.3); transform: translateY(-3px); }
+        .cat-emoji { display: block; font-size: 2rem; margin-bottom: 5px; }
+        .start-btn { width: 100%; padding: 18px; border-radius: 16px; border: none; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; font-family: 'Cairo', sans-serif; font-size: 1.3rem; font-weight: 900; cursor: pointer; margin-top: 10px; box-shadow: 0 6px 20px rgba(201,168,76,0.3); transition: all 0.3s; }
+        .start-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(201,168,76,0.4); }
+        .player-name-input { width: 100%; padding: 14px 18px; border-radius: 14px; border: 2px solid var(--card-border); background: #FAFAFA; color: var(--text-dark); font-family: 'Cairo', sans-serif; font-size: 1.1rem; margin-bottom: 12px; transition: all 0.3s; }
+        .player-name-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(201,168,76,0.1); }
+        .back-btn { background: var(--card-bg); border: 2px solid var(--card-border); color: var(--text-dark); padding: 10px 25px; border-radius: 30px; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow-soft); transition: all 0.3s; }
+        .back-btn:hover { border-color: var(--primary); color: var(--primary-dark); transform: translateX(-3px); }
+        .section-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; color: var(--text-dark); text-align: center; }
+
+        /* ===== GAME PLAY SCREEN ===== */
+        .phase { display: none; }
+        .phase.active { display: block; animation: fadeIn 0.5s ease; }
+        .turn-badge { display: inline-block; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); padding: 10px 30px; border-radius: 30px; font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; color: #fff; box-shadow: var(--shadow-gold); }
+        .spy-card { 
+            width: 280px; height: 360px; margin: 20px auto; border-radius: 24px; 
+            background: linear-gradient(135deg, #FFFDF7, #FFF8E7); border: 3px solid var(--card-border); 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            cursor: pointer; transition: all 0.6s; position: relative; transform-style: preserve-3d; box-shadow: var(--shadow-gold);
+        }
+        .spy-card.flipped { transform: rotateY(180deg); }
+        .spy-card .card-front, .spy-card .card-back { 
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; 
+            border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; 
+        }
+        .spy-card .card-back { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); transform: rotateY(180deg); }
+        .word-display { font-size: 2.2rem; font-weight: 900; text-align: center; color: #fff; }
+        .tap-text { color: var(--text-light); font-size: 1rem; margin-top: 15px; }
+        .next-btn { padding: 14px 45px; border-radius: 30px; border: none; background: linear-gradient(135deg, #27ae60, #2ecc71); color: #fff; font-family: 'Cairo', sans-serif; font-size: 1.2rem; font-weight: 700; cursor: pointer; display: block; margin: 0 auto; box-shadow: 0 4px 15px rgba(39,174,96,0.3); transition: all 0.3s; }
+        .next-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(39,174,96,0.4); }
+
+        .discussion-title { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 10px; color: var(--text-dark); }
+        .discussion-subtitle { text-align: center; color: var(--text-light); margin-bottom: 20px; }
+        .discussion-timer { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px; font-size: 2.5rem; font-weight: 900; color: #fff; box-shadow: var(--shadow-gold); }
+        .discussion-info { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+        .discussion-info h4 { color: var(--primary-dark); margin-bottom: 10px; }
+        .discussion-info ul { padding-right: 20px; color: var(--text-medium); line-height: 2; }
+        .discussion-players { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 20px 0; }
+        .disc-player { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 15px 20px; text-align: center; min-width: 100px; box-shadow: var(--shadow-soft); }
+        .disc-player.eliminated { opacity: 0.4; border-color: #e74c3c; }
+        .disc-avatar { font-size: 2rem; margin-bottom: 5px; }
+        .disc-name { font-weight: 700; font-size: 0.9rem; }
+        .end-discussion-btn { width: 100%; padding: 16px; border-radius: 16px; border: none; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; font-family: 'Cairo', sans-serif; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(201,168,76,0.3); transition: all 0.3s; }
+        .end-discussion-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(201,168,76,0.4); }
+
+        .voting-title { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 10px; }
+        .voting-subtitle { text-align: center; color: var(--text-light); margin-bottom: 20px; }
+        .voting-question { text-align: center; font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; color: var(--primary-dark); }
+        .voting-players { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .vote-btn { padding: 20px 15px; border-radius: 16px; border: 2px solid var(--card-border); background: var(--card-bg); color: var(--text-dark); font-family: 'Cairo', sans-serif; font-size: 1.1rem; font-weight: 700; cursor: pointer; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s; position: relative; }
+        .vote-btn:hover { border-color: var(--primary); background: rgba(201,168,76,0.05); transform: translateY(-3px); }
+        .vote-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .vote-result-icon { font-size: 3rem; display: block; text-align: center; margin-bottom: 10px; }
+        .vote-result-text { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 10px; }
+        .vote-result-desc { text-align: center; color: var(--text-light); margin-bottom: 20px; }
+        .vote-result-players { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 15px; margin-bottom: 20px; }
+        .vote-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--card-border); }
+        .vote-item:last-child { border-bottom: none; }
+        .play-again-btn { padding: 14px 45px; border-radius: 30px; border: none; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; font-family: 'Cairo', sans-serif; font-size: 1.2rem; font-weight: 700; cursor: pointer; display: block; margin: 0 auto; box-shadow: 0 4px 15px rgba(201,168,76,0.3); transition: all 0.3s; }
+        .play-again-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(201,168,76,0.4); }
+
+        .eliminated-banner { text-align: center; font-size: 1.5rem; font-weight: 800; color: #e74c3c; margin-bottom: 20px; }
+        .continue-btn { width: 100%; padding: 16px; border-radius: 16px; border: none; background: linear-gradient(135deg, #3498db, #2980b9); color: #fff; font-family: 'Cairo', sans-serif; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(52,152,219,0.3); transition: all 0.3s; }
+        .continue-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(52,152,219,0.4); }
+
+        .guess-title { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 10px; }
+        .guess-subtitle { text-align: center; color: var(--text-light); margin-bottom: 20px; }
+        .guess-question { text-align: center; font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; color: var(--primary-dark); }
+        .guess-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .guess-btn { padding: 18px 20px; border-radius: 16px; border: 2px solid var(--card-border); background: var(--card-bg); color: var(--text-dark); font-family: 'Cairo', sans-serif; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-soft); transition: all 0.3s; }
+        .guess-btn:hover { border-color: var(--primary); background: rgba(201,168,76,0.05); transform: translateY(-3px); }
+        .guess-btn.correct { background: linear-gradient(135deg, #27ae60, #2ecc71); color: #fff; }
+        .guess-btn.wrong { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; }
+
+        .final-icon { font-size: 4rem; display: block; text-align: center; margin-bottom: 15px; }
+        .final-text { font-size: 1.8rem; font-weight: 800; text-align: center; margin-bottom: 10px; }
+        .final-desc { text-align: center; color: var(--text-light); margin-bottom: 15px; }
+        .final-word { text-align: center; font-size: 1.3rem; font-weight: 700; color: var(--primary-dark); background: rgba(201,168,76,0.1); padding: 12px 24px; border-radius: 16px; display: inline-block; margin: 0 auto 20px; border: 2px solid var(--card-border); }
+        .final-players { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 15px; margin-bottom: 20px; }
+        .final-player-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--card-border); }
+        .final-player-row:last-child { border-bottom: none; }
+        .final-player-name { font-weight: 700; }
+        .final-player-role { padding: 5px 15px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; }
+        .role-hidden-final { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
+        .role-normal-final { background: #3498db; color: #fff; }
+        .role-eliminated { background: #e74c3c; color: #fff; }
+        .hidden-badge { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; padding: 8px 20px; border-radius: 20px; font-size: 1rem; font-weight: 700; margin-top: 15px; }
+
+        .coming-soon-box { text-align: center; padding: 60px 20px; }
+        .cs-icon { font-size: 4rem; display: block; margin-bottom: 15px; }
+
+        @media (max-width: 480px) { 
+            .games-grid { gap: 12px; } 
+            .voting-players { grid-template-columns: 1fr; }
+            .guess-options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo-section">
+            <span class="logo-icon">😊</span>
+            <span class="logo-text">We Guys</span>
+        </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <div id="screenHome" class="screen active">
+        <div class="home-welcome">
+            <h2>أهلاً بك في <span>We Guys!</span> 👋</h2>
+            <p>اختر لعبتك المفضلة واستمتع مع أصحابك</p>
+        </div>
+
+        <div class="category-bar">
+            <div class="category-item active" onclick="selectCategoryBar(this)">
+                <div class="cat-icon"><i class="fas fa-th-large"></i></div>
+                <div class="cat-name">التصنيف</div>
+            </div>
+            <div class="category-item" onclick="selectCategoryBar(this)">
+                <div class="cat-icon"><i class="fas fa-tasks"></i></div>
+                <div class="cat-name">المهمات</div>
+            </div>
+            <div class="category-item" onclick="selectCategoryBar(this)">
+                <div class="cat-icon"><i class="fas fa-calendar-alt"></i></div>
+                <div class="cat-name">السيزون</div>
+            </div>
+            <div class="category-item" onclick="selectCategoryBar(this)">
+                <div class="cat-icon"><i class="fas fa-user-friends"></i></div>
+                <div class="cat-name">الأصدقاء</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h3><i class="fas fa-gamepad"></i> الألعاب</h3>
+        </div>
+
+        <div class="games-grid">
+            <div class="game-card-wrapper">
+                <div class="game-card featured" onclick="showGameSetup()">
+                    <span class="hot-badge">HOT 🔥</span>
+                    <div class="game-card-inner">
+                        <div class="game-icon-3d">
+                            <div class="icon-front">
+                                <img class="game-img" src="https://kimi-web-img.moonshot.cn/img/revealpi.com/443b38c29d3549fa0e5e7fcfd90401c677ed1d68.jpg" alt="اللهو الخفي">
+                            </div>
+                            <div class="icon-side"></div>
+                            <div class="icon-shadow"></div>
+                        </div>
+                        <div class="game-info">
+                            <div class="game-name">اللهو الخفي</div>
+                            <div class="game-desc">اكتشف من اللهو الخفي بين اللاعبين!</div>
+                            <div class="game-play-btn">ابدأ اللعب <i class="fas fa-play"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-card-wrapper">
+                <div class="game-card" onclick="showComingSoon()">
+                    <div class="game-card-inner">
+                        <div class="game-icon-3d">
+                            <div class="icon-front">
+                                <img class="game-img" src="https://kimi-web-img.moonshot.cn/img/static.vecteezy.com/9038ec46482b6bf83a0cabcc6883307eb55e57b0.jpg" alt="شطرنج">
+                            </div>
+                            <div class="icon-side"></div>
+                            <div class="icon-shadow"></div>
+                        </div>
+                        <div class="game-info">
+                            <div class="game-name">شطرنج</div>
+                            <div class="game-desc">لعبة الشطرنج الكلاسيكية للعب مع الأصدقاء</div>
+                            <div class="game-play-btn">قريباً <i class="fas fa-clock"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME SETUP SCREEN -->
+    <div id="screenSetup" class="screen">
+        <button class="back-btn" onclick="showScreen('screenHome')">← رجوع</button>
+        <h2 class="section-title">⚙️ إعدادات اللعبة</h2>
+
+        <div class="setup-card">
+            <h3>👥 عدد اللاعبين</h3>
+            <div class="player-count">
+                <button class="count-btn" data-count="3" onclick="selectPlayers(3)">3</button>
+                <button class="count-btn active" data-count="4" onclick="selectPlayers(4)">4</button>
+                <button class="count-btn" data-count="5" onclick="selectPlayers(5)">5</button>
+                <button class="count-btn" data-count="6" onclick="selectPlayers(6)">6</button>
+                <button class="count-btn" data-count="7" onclick="selectPlayers(7)">7</button>
+                <button class="count-btn" data-count="8" onclick="selectPlayers(8)">8</button>
+            </div>
+        </div>
+
+        <div class="setup-card" id="hiddenCountCard" style="display:none;">
+            <h3>🕵️ عدد اللهو الخفي</h3>
+            <div class="player-count">
+                <button class="count-btn active" data-hcount="1" onclick="selectHiddenCount(1)">1</button>
+                <button class="count-btn" data-hcount="2" onclick="selectHiddenCount(2)">2</button>
+                <button class="count-btn" data-hcount="3" onclick="selectHiddenCount(3)">3</button>
+            </div>
+            <p style="color:var(--text-light);font-size:0.85rem;margin-top:10px;">متاح عند 6 لاعبين أو أكثر</p>
+        </div>
+
+        <div class="setup-card">
+            <h3>✏️ أسماء اللاعبين</h3>
+            <div id="playerNamesContainer"></div>
+        </div>
+
+        <div class="setup-card">
+            <h3>📂 نوع الكلمات</h3>
+            <div class="categories-grid">
+                <button class="cat-btn active" data-cat="animals" onclick="selectCategory('animals')">
+                    <img src="https://kimi-web-img.moonshot.cn/img/t4.ftcdn.net/2a2116cc8c9f68d08cff615de8902f6b24b8d26c.jpg" style="width:60px;height:60px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto;" alt="حيوانات">حيوانات
+                </button>
+                <button class="cat-btn" data-cat="food" onclick="selectCategory('food')">
+                    <img src="https://kimi-web-img.moonshot.cn/img/t3.ftcdn.net/7e7954e8ab2cae900091f52e3ba2c9eb701bf8b4.jpg" style="width:60px;height:60px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto;" alt="طعام">طعام
+                </button>
+                <button class="cat-btn" data-cat="places" onclick="selectCategory('places')">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.shutterstock.com/7bc3923cc536e58f74f2fd12760c9cdd3b4ff3f0.jpg" style="width:60px;height:60px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto;" alt="أماكن">أماكن
+                </button>
+                <button class="cat-btn" data-cat="objects" onclick="selectCategory('objects')">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.shutterstock.com/377c69c90c76aca6ec8f8dfba373475ea693d81b.jpg" style="width:60px;height:60px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto;" alt="أشياء">أشياء
+                </button>
+            </div>
+        </div>
+
+        <button class="start-btn" onclick="startGame()">🚀 ابدأ اللعبة!</button>
+    </div>
+
+    <!-- GAME PLAY SCREEN -->
+    <div id="screenPlay" class="screen">
+        <button class="back-btn" onclick="showScreen('screenHome')">← رجوع للقائمة</button>
+
+        <!-- Phase 1: Card Reveal -->
+        <div id="playPhase1" class="phase active" style="text-align:center;padding:20px 0;">
+            <div class="turn-badge" id="turnBadge">دور اللاعب 1</div>
+            <div class="spy-card" id="cardReveal" onclick="flipCard()">
+                <div class="card-front">
+                    <div style="font-size:4rem;">🎴</div>
+                    <div class="tap-text">اضغط هنا لكشف الكلمة</div>
+                </div>
+                <div class="card-back">
+                    <div class="word-display" id="wordDisplay">---</div>
+                    <div style="color:rgba(255,255,255,0.8);margin-top:10px;" id="wordType">---</div>
+                    <div class="hidden-badge" id="hiddenBadge" style="display:none;">🕵️ أنت اللهو الخفي!</div>
+                </div>
+            </div>
+            <button class="next-btn" id="nextBtn" onclick="nextPlayer()" style="display:none;">التالي ➡️</button>
+        </div>
+
+        <!-- Phase 2: Discussion -->
+        <div id="playPhase2" class="phase">
+            <div class="discussion-title">💬 مرحلة النقاش</div>
+            <div class="discussion-subtitle" id="discussionSubtitle">دور كل لاعب يعطي تلميح!</div>
+
+            <div id="currentSpeakerBox" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 20px; padding: 25px; text-align: center; margin: 20px 0; box-shadow: var(--shadow-gold); color: #fff;">
+                <div style="font-size: 3rem; margin-bottom: 8px;" id="speakerEmoji">😎</div>
+                <div style="font-size: 1.3rem; font-weight: 800;" id="speakerName">---</div>
+                <div style="font-size: 0.9rem; opacity: 0.85; margin-top: 6px;">حان دورك تعطي تلميح!</div>
+            </div>
+
+            <div class="discussion-timer" id="discussionTimer">30</div>
+            <div style="text-align: center; color: var(--text-light); font-size: 0.85rem; margin-bottom: 15px;">ثانية متبقية</div>
+
+            <div class="discussion-info">
+                <h4>📝 تعليمات التلميح:</h4>
+                <ul>
+                    <li>اعطِ تلميحاً واحداً عن الكلمة</li>
+                    <li>اللهو الخفي يجيب بدون ما يعرف الكلمة!</li>
+                    <li>لا تكشف الكلمة بشكل مباشر!</li>
+                </ul>
+            </div>
+
+            <div class="discussion-players" id="discussionPlayers"></div>
+            <button class="end-discussion-btn" onclick="nextSpeaker()" id="nextSpeakerBtn" style="margin-top:20px;">⏭️ انتهى دوري - اللاعب التالي</button>
+            <button class="end-discussion-btn" onclick="endDiscussion()" style="margin-top:10px; background: linear-gradient(135deg, #e74c3c, #c0392b); display:none;" id="skipToVoteBtn">🗳️ انتهى النقاش - ابدأ التصويت</button>
+        </div>
+
+        <!-- Phase 3: Voting -->
+        <div id="playPhase3" class="phase">
+            <div class="voting-title">🗳️ مرحلة التصويت</div>
+            <div class="voting-subtitle">صوتوا على من تظنون أنه اللهو الخفي!</div>
+            <div class="voting-question">من اللهو الخفي برأيكم؟ 🤔</div>
+            <div class="voting-players" id="votingPlayers"></div>
+        </div>
+
+        <!-- Phase 4: Vote Result -->
+        <div id="playPhase4" class="phase">
+            <span class="vote-result-icon">🗳️</span>
+            <div class="vote-result-text">نتيجة التصويت</div>
+            <div class="vote-result-desc" id="voteResultDesc">---</div>
+            <div class="vote-result-players" id="voteResultPlayers"></div>
+            <button class="play-again-btn" id="voteNextBtn" onclick="afterVoting()">التالي ➡️</button>
+        </div>
+
+        <!-- Phase 5: Elimination -->
+        <div id="playPhase5" class="phase">
+            <div class="eliminated-banner" id="eliminatedBanner">❌ تم طرد اللاعب!</div>
+            <div class="discussion-players" id="eliminatedPlayers"></div>
+            <button class="continue-btn" onclick="continueAfterElimination()" style="margin-top:20px;">🔄 استمرار اللعبة</button>
+        </div>
+
+        <!-- Phase 6: Guessing -->
+        <div id="playPhase6" class="phase">
+            <div class="guess-title">🕵️ مرحلة التخمين!</div>
+            <div class="guess-subtitle">اللهو الخفي، حاول تخمين الكلمة الصحيحة</div>
+            <div class="guess-question">ما هي الكلمة الصحيحة؟</div>
+            <div class="guess-options" id="guessOptions"></div>
+        </div>
+
+        <!-- Phase 7: Final Result -->
+        <div id="playPhase7" class="phase">
+            <span class="final-icon" id="finalIcon">🏆</span>
+            <div class="final-text" id="finalText">---</div>
+            <div class="final-desc" id="finalDesc">---</div>
+            <div style="text-align:center;"><div class="final-word" id="finalWord">---</div></div>
+            <div class="final-players" id="finalPlayers"></div>
+            <button class="play-again-btn" onclick="showScreen('screenSetup')">🔄 العب مرة ثانية</button>
+        </div>
+    </div>
+
+    <!-- COMING SOON SCREEN -->
+    <div id="screenSoon" class="screen">
+        <button class="back-btn" onclick="showScreen('screenHome')">← رجوع</button>
+        <div class="coming-soon-box">
+            <span class="cs-icon">🚧</span>
+            <h2>قريباً!</h2>
+            <p>هذه اللعبة قيد التطوير حالياً، ترقبوا التحديثات!</p>
+        </div>
+    </div>
+
+    <!-- ADMIN CONTROL PANEL -->
+    <div id="screenAdmin" class="screen">
+        <button class="back-btn" onclick="showScreen('screenHome')">← رجوع للألعاب</button>
+        <h2 class="section-title">🛠️ لوحة التحكم</h2>
+        <div class="admin-form">
+            <h3 id="adminFormTitle">➕ إضافة لعبة جديدة</h3>
+            <input id="adminGameName" class="admin-input" type="text" placeholder="اسم اللعبة">
+            <input id="adminGameDesc" class="admin-input" type="text" placeholder="وصف اللعبة">
+            <label style="font-weight:700;">صورة اللعبة من جهازك</label>
+            <input id="adminGameImage" class="admin-input" type="file" accept="image/*">
+            <div id="adminImagePreview" style="margin:8px 0 12px;text-align:center;"></div>
+            <button class="admin-action" onclick="saveAdminGame()">حفظ اللعبة</button>
+            <button class="admin-action" style="background:#777;" onclick="resetAdminForm()">تفريغ الحقول</button>
+        </div>
+        <h3 style="margin:18px 0 10px;">🎮 إدارة الألعاب</h3>
+        <div id="adminGamesList"></div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button onclick="showAdminPanel()"><i class="fas fa-sliders-h"></i> لوحة التحكم</button>
+    </nav>
+
+    <script>
+        // ===== WORDS DATA =====
+        const wordsData = {
+            animals: ['أسد', 'فيل', 'زرافة', 'تمساح', 'بطريق', 'دلفين', 'ثعلب', 'ذئب', 'فهد', 'كنغر', 'بومة', 'عقرب', 'حصان', 'جمل', 'دب', 'ثعبان'],
+            food: ['بيتزا', 'سوشي', 'برجر', 'باستا', 'كبسة', 'حمص', 'فلافل', 'كنافة', 'شاورما', 'مندي', 'سمبوسة', 'عصير', 'كيك', 'شوكولاتة', 'تفاح', 'موز'],
+            places: ['مستشفى', 'مدرسة', 'مطار', 'مطعم', 'منتزه', 'شاطئ', 'جبل', 'صحراء', 'غابة', 'مكتبة', 'سينما', 'ملعب', 'مسجد', 'مول', 'فندق', 'متحف'],
+            objects: ['هاتف', 'كمبيوتر', 'سيارة', 'طائرة', 'ساعة', 'كاميرا', 'دراجة', 'ثلاجة', 'تلفزيون', 'مايكروفون', 'كرسي', 'مصباح', 'مظلة', 'حقيبة', 'قلم', 'كتاب']
+        };
+
+        // ===== GAME STATE =====
+        let gameState = {
+            playerCount: 4,
+            hiddenCount: 1,
+            players: [],
+            category: 'animals',
+            hiddenIndices: [],
+            currentPlayer: 0,
+            word: '',
+            hint: '',
+            eliminated: [],
+            votes: {},
+            playerVotes: {},
+            votingQueue: [],
+            currentVoterIndex: 0,
+            timer: null,
+            timerSeconds: 30,
+            speakerQueue: [],
+            currentSpeakerIndex: 0,
+            currentGuesser: null
+        };
+
+        // ===== KING & TRAITOR GAME STATE =====
+        let ktState = {
+            playerCount: 4,
+            players: [],
+            category: 'animals',
+            kingIndex: -1,
+            traitorIndex: -1,
+            currentPlayer: 0,
+            word: '',
+            hint: '',
+            timer: null,
+            timerSeconds: 30,
+            speakerQueue: [],
+            currentSpeakerIndex: 0
+        };
+
+        // ===== SCREEN NAVIGATION =====
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function showGameSetup() {
+            showScreen('screenSetup');
+            updatePlayerInputs();
+        }
+
+        function showComingSoon() {
+            showScreen('screenSoon');
+        }
+
+        // ===== SETUP FUNCTIONS =====
+        function selectPlayers(count) {
+            gameState.playerCount = count;
+            document.querySelectorAll('.count-btn[data-count]').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.count) === count);
+            });
+            const hiddenCard = document.getElementById('hiddenCountCard');
+            hiddenCard.style.display = count >= 6 ? 'block' : 'none';
+            if (count < 6) { 
+                gameState.hiddenCount = 1; 
+                document.querySelector('.count-btn[data-hcount="1"]').classList.add('active');
+                document.querySelector('.count-btn[data-hcount="2"]').classList.remove('active');
+                document.querySelector('.count-btn[data-hcount="3"]').classList.remove('active');
+            }
+            updatePlayerInputs();
+        }
+
+        function selectHiddenCount(count) {
+            gameState.hiddenCount = count;
+            document.querySelectorAll('.count-btn[data-hcount]').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.hcount) === count);
+            });
+        }
+
+        function updatePlayerInputs() {
+            const container = document.getElementById('playerNamesContainer');
+            container.innerHTML = '';
+            for (let i = 1; i <= gameState.playerCount; i++) {
+                container.innerHTML += '<input type="text" class="player-name-input" id="playerName' + i + '" placeholder="اسم اللاعب ' + i + '" value="لاعب ' + i + '">';
+            }
+        }
+
+        function selectCategory(cat) {
+            gameState.category = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.cat === cat);
+            });
+        }
+
+        function selectCategoryBar(element) {
+            document.querySelectorAll('.category-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+            element.style.transform = 'scale(0.95)';
+            setTimeout(() => element.style.transform = '', 150);
+        }
+
+        // ===== START GAME =====
+        function startGame() {
+            gameState.players = [];
+            for (let i = 1; i <= gameState.playerCount; i++) {
+                gameState.players.push(document.getElementById('playerName' + i).value.trim() || 'لاعب ' + i);
+            }
+
+            const words = wordsData[gameState.category];
+            gameState.word = words[Math.floor(Math.random() * words.length)];
+
+            // Select multiple hidden players
+            gameState.hiddenIndices = [];
+            const available = [...Array(gameState.playerCount).keys()];
+            for (let i = 0; i < gameState.hiddenCount; i++) {
+                const randIdx = Math.floor(Math.random() * available.length);
+                gameState.hiddenIndices.push(available[randIdx]);
+                available.splice(randIdx, 1);
+            }
+
+            // Generate hint for hidden players
+            gameState.hint = generateHint(gameState.word, gameState.category);
+
+            gameState.currentPlayer = 0;
+            gameState.eliminated = [];
+            gameState.votes = {};
+            gameState.playerVotes = {};
+
+            // Reset phases
+            document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+            document.getElementById('playPhase1').classList.add('active');
+            document.getElementById('playPhase1').style.display = 'block';
+
+            resetCard();
+            showScreen('screenPlay');
+            updateTurnBadge();
+        }
+
+        function generateHint(word, category) {
+            const hints = {
+                animals: ['حيوان', 'يمشي على أربع', 'له فرو', 'يعيش في البرية', 'يمكن ترويضه', 'له مخالب', 'يصدر أصوات'],
+                food: ['أكلة', 'تُطبخ', 'لذيذة', 'شائعة', 'تُقدم ساخنة', 'محبوبة', 'تُشبع'],
+                places: ['مكان', 'نذهب إليه', 'عام', 'له مدخل', 'نقضي فيه وقت', 'مبنى', 'خدمة'],
+                objects: ['شيء', 'نستخدمه يومياً', 'مادي', 'يمسكه اليد', 'أداة', 'منتج', 'نافع']
+            };
+            const categoryHints = hints[category] || ['شيء', 'معروف', 'مفيد'];
+            return categoryHints[Math.floor(Math.random() * categoryHints.length)];
+        }
+
+        // ===== CARD REVEAL PHASE =====
+        function resetCard() {
+            document.getElementById('cardReveal').classList.remove('flipped');
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('wordDisplay').textContent = '---';
+            document.getElementById('wordType').textContent = '---';
+            document.getElementById('hiddenBadge').style.display = 'none';
+        }
+
+        function updateTurnBadge() {
+            document.getElementById('turnBadge').textContent = 'دور ' + gameState.players[gameState.currentPlayer];
+        }
+
+        function flipCard() {
+            const card = document.getElementById('cardReveal');
+            if (card.classList.contains('flipped')) return;
+
+            card.classList.add('flipped');
+
+            if (gameState.hiddenIndices.includes(gameState.currentPlayer)) {
+                document.getElementById('wordDisplay').textContent = '❓';
+                document.getElementById('wordType').textContent = 'تلميح: ' + gameState.hint;
+                document.getElementById('hiddenBadge').style.display = 'block';
+                document.getElementById('hiddenBadge').textContent = '🕵️ أنت اللهو الخفي! (' + gameState.hiddenIndices.length + ')';
+            } else {
+                document.getElementById('wordDisplay').textContent = gameState.word;
+                document.getElementById('wordType').textContent = 'تذكر الكلمة!';
+                document.getElementById('hiddenBadge').style.display = 'none';
+            }
+
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function nextPlayer() {
+            gameState.currentPlayer++;
+            if (gameState.currentPlayer >= gameState.playerCount) {
+                document.getElementById('playPhase1').style.display = 'none';
+                document.getElementById('playPhase1').classList.remove('active');
+                startDiscussion();
+            } else {
+                resetCard();
+                updateTurnBadge();
+            }
+        }
+
+        // ===== DISCUSSION PHASE =====
+        function startDiscussion() {
+            document.getElementById('playPhase2').classList.add('active');
+
+            // Build speaker queue (only non-eliminated players)
+            gameState.speakerQueue = [];
+            gameState.players.forEach((_, index) => {
+                if (!gameState.eliminated.includes(index)) {
+                    gameState.speakerQueue.push(index);
+                }
+            });
+            gameState.currentSpeakerIndex = 0;
+
+            // Render all players list
+            const container = document.getElementById('discussionPlayers');
+            container.innerHTML = '';
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            gameState.players.forEach((player, index) => {
+                if (gameState.eliminated.includes(index)) return;
+                const div = document.createElement('div');
+                div.className = 'disc-player';
+                div.id = 'discPlayer_' + index;
+                div.innerHTML = '<div class="disc-avatar">' + emojis[index % emojis.length] + '</div><div class="disc-name">' + player + '</div>';
+                container.appendChild(div);
+            });
+
+            startSpeakerTurn();
+        }
+
+        function startSpeakerTurn() {
+            if (gameState.currentSpeakerIndex >= gameState.speakerQueue.length) {
+                // All players spoke, show vote button
+                document.getElementById('nextSpeakerBtn').style.display = 'none';
+                document.getElementById('skipToVoteBtn').style.display = 'block';
+                document.getElementById('discussionSubtitle').textContent = 'انتهت جولة النقاش!';
+                document.getElementById('speakerName').textContent = '---';
+                document.getElementById('speakerEmoji').textContent = '✅';
+                document.getElementById('discussionTimer').textContent = '0';
+                clearInterval(gameState.timer);
+                return;
+            }
+
+            const speakerIdx = gameState.speakerQueue[gameState.currentSpeakerIndex];
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            document.getElementById('speakerEmoji').textContent = emojis[speakerIdx % emojis.length];
+            document.getElementById('speakerName').textContent = gameState.players[speakerIdx];
+            document.getElementById('discussionSubtitle').textContent = 'اللاعب ' + (gameState.currentSpeakerIndex + 1) + ' من ' + gameState.speakerQueue.length;
+            document.getElementById('nextSpeakerBtn').style.display = 'block';
+            document.getElementById('skipToVoteBtn').style.display = 'none';
+
+            // Highlight current speaker in the list
+            document.querySelectorAll('.disc-player').forEach(el => {
+                el.style.borderColor = 'var(--card-border)';
+                el.style.background = 'var(--card-bg)';
+                el.style.transform = '';
+            });
+            const currentEl = document.getElementById('discPlayer_' + speakerIdx);
+            if (currentEl) {
+                currentEl.style.borderColor = 'var(--primary)';
+                currentEl.style.background = 'rgba(201,168,76,0.08)';
+                currentEl.style.transform = 'scale(1.05)';
+            }
+
+            // Start 30-second timer
+            gameState.timerSeconds = 30;
+            updateTimer();
+            clearInterval(gameState.timer);
+            gameState.timer = setInterval(() => {
+                gameState.timerSeconds--;
+                updateTimer();
+                if (gameState.timerSeconds <= 0) {
+                    clearInterval(gameState.timer);
+                    nextSpeaker();
+                }
+            }, 1000);
+        }
+
+        function nextSpeaker() {
+            clearInterval(gameState.timer);
+            gameState.currentSpeakerIndex++;
+            startSpeakerTurn();
+        }
+
+        function updateTimer() {
+            document.getElementById('discussionTimer').textContent = gameState.timerSeconds;
+        }
+
+        function endDiscussion() {
+            clearInterval(gameState.timer);
+            document.getElementById('playPhase2').classList.remove('active');
+            startVoting();
+        }
+
+        // ===== VOTING PHASE =====
+        function startVoting() {
+            document.getElementById('playPhase3').classList.add('active');
+
+            gameState.votes = {};
+            gameState.players.forEach((_, i) => gameState.votes[i] = 0);
+            gameState.playerVotes = {};
+            gameState.votingQueue = gameState.players.map((_, i) => i).filter(i => !gameState.eliminated.includes(i));
+            gameState.currentVoterIndex = 0;
+
+            renderVotingScreen();
+        }
+
+        function renderVotingScreen() {
+            const container = document.getElementById('votingPlayers');
+            container.innerHTML = '';
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            // Status
+            const statusDiv = document.createElement('div');
+            statusDiv.style.cssText = 'width:100%;grid-column:1/-1;text-align:center;margin-bottom:10px;';
+            if (gameState.currentVoterIndex < gameState.votingQueue.length) {
+                const voter = gameState.votingQueue[gameState.currentVoterIndex];
+                statusDiv.innerHTML = '<div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:12px;font-size:1.1rem;font-weight:700;"><span style="color:var(--primary);font-size:1.3rem;">' + emojis[voter % emojis.length] + '</span> دور التصويت: <span style="color:var(--primary-dark);">' + gameState.players[voter] + '</span></div>';
+            }
+            container.appendChild(statusDiv);
+
+            gameState.players.forEach((player, index) => {
+                if (gameState.eliminated.includes(index)) return;
+
+                const btn = document.createElement('button');
+                btn.className = 'vote-btn';
+                const count = gameState.votes[index] || 0;
+                btn.innerHTML = '<span style="font-size:2.5rem;display:block;margin-bottom:8px;">' + emojis[index % emojis.length] + '</span>' + player + (count > 0 ? '<span style="position:absolute;top:8px;left:8px;background:var(--primary);color:#fff;padding:2px 10px;border-radius:10px;font-size:0.8rem;font-weight:900;">' + count + '</span>' : '');
+
+                const currentVoter = gameState.votingQueue[gameState.currentVoterIndex];
+                if (currentVoter === index) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.5';
+                } else {
+                    btn.onclick = () => castVote(index);
+                }
+                container.appendChild(btn);
+            });
+
+            // Skip vote button
+            const skipBtn = document.createElement('button');
+            skipBtn.className = 'vote-btn';
+            skipBtn.style.cssText = 'grid-column:1/-1; background: rgba(0,0,0,0.03); border-style: dashed; border-color: var(--text-light); color: var(--text-light);';
+            skipBtn.innerHTML = '<span style="font-size:1.5rem;display:block;margin-bottom:4px;">⏭️</span> تخطي التصويت';
+            skipBtn.onclick = () => castVote(-1);
+            container.appendChild(skipBtn);
+        }
+
+        function castVote(votedFor) {
+            if (gameState.currentVoterIndex >= gameState.votingQueue.length) return;
+
+            const voter = gameState.votingQueue[gameState.currentVoterIndex];
+            if (voter === votedFor) {
+                alert('لا يمكنك التصويت لنفسك!');
+                return;
+            }
+
+            if (votedFor === -1) {
+                // Skip vote
+                gameState.playerVotes[voter] = -1;
+            } else {
+                gameState.votes[votedFor] = (gameState.votes[votedFor] || 0) + 1;
+                gameState.playerVotes[voter] = votedFor;
+            }
+            gameState.currentVoterIndex++;
+
+            if (gameState.currentVoterIndex >= gameState.votingQueue.length) {
+                setTimeout(showVoteResults, 800);
+            } else {
+                renderVotingScreen();
+            }
+        }
+
+        // ===== VOTE RESULTS =====
+        function showVoteResults() {
+            document.getElementById('playPhase3').classList.remove('active');
+            document.getElementById('playPhase4').classList.add('active');
+
+            let maxVotes = -1;
+            let mostVoted = [];
+            Object.entries(gameState.votes).forEach(([idx, count]) => {
+                const i = parseInt(idx);
+                if (count > maxVotes) { maxVotes = count; mostVoted = [i]; }
+                else if (count === maxVotes) mostVoted.push(i);
+            });
+
+            // If all skipped (maxVotes = 0 or -1), no one gets voted out - restart discussion
+            if (maxVotes <= 0) {
+                document.getElementById('voteResultDesc').textContent = 'لم يتم التصويت على أحد! سنعود للنقاش مرة أخرى.';
+                const container = document.getElementById('voteResultPlayers');
+                container.innerHTML = '<h4 style="margin-bottom:10px;">📊 تفاصيل التصويت</h4>';
+                const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+                gameState.votingQueue.forEach(voterIdx => {
+                    const votedFor = gameState.playerVotes[voterIdx];
+                    const div = document.createElement('div');
+                    div.className = 'vote-item';
+                    div.innerHTML = '<span>' + emojis[voterIdx % emojis.length] + ' ' + gameState.players[voterIdx] + '</span><span style="color:var(--text-light);">' + (votedFor === -1 ? 'تخطى التصويت' : 'صوت لـ ' + gameState.players[votedFor]) + '</span>';
+                    container.appendChild(div);
+                });
+                const btn = document.getElementById('voteNextBtn');
+                btn.textContent = '🔁 العودة للنقاش';
+                btn.onclick = () => {
+                    document.getElementById('playPhase4').classList.remove('active');
+                    startDiscussion();
+                };
+                return;
+            }
+
+            const votedOut = mostVoted.length > 1 ? mostVoted[Math.floor(Math.random() * mostVoted.length)] : mostVoted[0];
+            const isHidden = gameState.hiddenIndices.includes(votedOut);
+
+            document.getElementById('voteResultDesc').textContent = 'تم طرد ' + gameState.players[votedOut] + '!';
+
+            const container = document.getElementById('voteResultPlayers');
+            container.innerHTML = '<h4 style="margin-bottom:10px;">📊 تفاصيل التصويت</h4>';
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            gameState.votingQueue.forEach(voterIdx => {
+                const votedFor = gameState.playerVotes[voterIdx];
+                const div = document.createElement('div');
+                div.className = 'vote-item';
+                div.innerHTML = '<span>' + emojis[voterIdx % emojis.length] + ' ' + gameState.players[voterIdx] + '</span><span style="color:var(--text-light);">' + (votedFor === -1 ? 'تخطى التصويت' : 'صوت لـ ' + gameState.players[votedFor]) + '</span>';
+                container.appendChild(div);
+            });
+
+            const btn = document.getElementById('voteNextBtn');
+            if (isHidden) {
+                btn.textContent = '🎯 فرصة التخمين!';
+                btn.onclick = () => showGuessing(votedOut);
+            } else {
+                gameState.eliminated.push(votedOut);
+                btn.textContent = 'التالي ➡️';
+                btn.onclick = () => showElimination(votedOut);
+            }
+        }
+
+        function showElimination(votedOut) {
+            document.getElementById('playPhase4').classList.remove('active');
+            document.getElementById('playPhase5').classList.add('active');
+            document.getElementById('eliminatedBanner').textContent = '❌ تم طرد ' + gameState.players[votedOut] + '!';
+
+            const container = document.getElementById('eliminatedPlayers');
+            container.innerHTML = '';
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            gameState.players.forEach((player, index) => {
+                const div = document.createElement('div');
+                div.className = 'disc-player' + (gameState.eliminated.includes(index) ? ' eliminated' : '');
+                div.innerHTML = '<div class="disc-avatar">' + emojis[index % emojis.length] + '</div><div class="disc-name">' + player + '</div>';
+                container.appendChild(div);
+            });
+        }
+
+        function showEliminationAfterGuess() {
+            document.getElementById('playPhase6').classList.remove('active');
+            document.getElementById('playPhase5').classList.add('active');
+            document.getElementById('eliminatedBanner').textContent = '❌ اللهو الخفي خسر وتم طرده!';
+
+            const container = document.getElementById('eliminatedPlayers');
+            container.innerHTML = '';
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            gameState.players.forEach((player, index) => {
+                const div = document.createElement('div');
+                div.className = 'disc-player' + (gameState.eliminated.includes(index) ? ' eliminated' : '');
+                div.innerHTML = '<div class="disc-avatar">' + emojis[index % emojis.length] + '</div><div class="disc-name">' + player + '</div>';
+                container.appendChild(div);
+            });
+
+            // Change continue button text and action
+            const continueBtn = document.querySelector('#playPhase5 .continue-btn');
+            if (continueBtn) {
+                continueBtn.textContent = '🔄 استمرار اللعبة';
+                continueBtn.onclick = () => {
+                    document.getElementById('playPhase5').classList.remove('active');
+                    startDiscussion();
+                };
+            }
+        }
+
+        function continueAfterElimination() {
+            document.getElementById('playPhase5').classList.remove('active');
+
+            const active = gameState.players.filter((_, i) => !gameState.eliminated.includes(i));
+            const hiddenAlive = gameState.hiddenIndices.some(h => !gameState.eliminated.includes(h));
+            const activeNormal = active.filter(p => !gameState.hiddenIndices.includes(gameState.players.indexOf(p))).length;
+
+            if (!hiddenAlive) {
+                showFinalResult(true);
+                return;
+            }
+            if (activeNormal <= 1) {
+                showFinalResult(false);
+                return;
+            }
+
+            startDiscussion();
+        }
+
+        // ===== GUESSING PHASE =====
+        function showGuessing(votedOut) {
+            gameState.currentGuesser = votedOut;
+            document.getElementById('playPhase4').classList.remove('active');
+            document.getElementById('playPhase6').classList.add('active');
+
+            const container = document.getElementById('guessOptions');
+            container.innerHTML = '';
+            const allWords = wordsData[gameState.category];
+            const options = [gameState.word];
+
+            while (options.length < 6) {
+                const w = allWords[Math.floor(Math.random() * allWords.length)];
+                if (!options.includes(w)) options.push(w);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach(word => {
+                const btn = document.createElement('button');
+                btn.className = 'guess-btn';
+                btn.textContent = word;
+                btn.onclick = () => makeGuess(word, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function makeGuess(guessedWord, btn) {
+            const correct = guessedWord === gameState.word;
+            btn.classList.add(correct ? 'correct' : 'wrong');
+
+            setTimeout(() => {
+                document.getElementById('playPhase6').classList.remove('active');
+                if (correct) {
+                    // Hidden player guessed correctly - hidden wins
+                    showFinalResult(false);
+                } else {
+                    // Wrong guess - eliminate this hidden player
+                    gameState.eliminated.push(gameState.currentGuesser);
+                    gameState.currentGuesser = null;
+                    // Check if any hidden players remain
+                    const hiddenAlive = gameState.hiddenIndices.some(h => !gameState.eliminated.includes(h));
+                    const active = gameState.players.filter((_, i) => !gameState.eliminated.includes(i));
+                    const activeNormal = active.filter(p => !gameState.hiddenIndices.includes(gameState.players.indexOf(p))).length;
+                    if (!hiddenAlive || activeNormal <= 1) {
+                        showFinalResult(true);
+                    } else {
+                        // Continue game - show elimination then back to discussion
+                        showEliminationAfterGuess();
+                    }
+                }
+            }, 1500);
+        }
+
+        // ===== FINAL RESULT =====
+        function showFinalResult(normalWin) {
+            document.getElementById('playPhase7').classList.add('active');
+            document.getElementById('finalIcon').textContent = normalWin ? '🏆' : '🕵️';
+            document.getElementById('finalText').textContent = normalWin ? 'اللاعبين فازوا!' : 'اللهو الخفي فاز!';
+            document.getElementById('finalDesc').textContent = normalWin ? 'تم اكتشاف اللهو الخفي بنجاح!' : 'تمكن اللهو الخفي من خداع الجميع!';
+            document.getElementById('finalWord').textContent = 'الكلمة كانت: ' + gameState.word;
+
+            const container = document.getElementById('finalPlayers');
+            container.innerHTML = '<h4 style="margin-bottom:10px;">👥 اللاعبين والأدوار</h4>';
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            gameState.players.forEach((player, index) => {
+                const div = document.createElement('div');
+                div.className = 'final-player-row';
+                let roleClass, roleText;
+                if (gameState.eliminated.includes(index)) {
+                    if (gameState.hiddenIndices.includes(index)) {
+                        roleClass = 'role-eliminated';
+                        roleText = '🕵️ مطرود (خسر التخمين)';
+                    } else {
+                        roleClass = 'role-eliminated';
+                        roleText = 'مطرود';
+                    }
+                } else if (gameState.hiddenIndices.includes(index)) {
+                    roleClass = 'role-hidden-final';
+                    roleText = '🕵️ اللهو الخفي';
+                } else {
+                    roleClass = 'role-normal-final';
+                    roleText = 'لاعب عادي';
+                }
+                div.innerHTML = '<span class="final-player-name">' + emojis[index % emojis.length] + ' ' + player + '</span><span class="final-player-role ' + roleClass + '">' + roleText + '</span>';
+                container.appendChild(div);
+            });
+        }
+
+        function afterVoting() {
+            document.getElementById('playPhase4').classList.remove('active');
+            const active = gameState.players.filter((_, i) => !gameState.eliminated.includes(i));
+            const hiddenAlive = gameState.hiddenIndices.some(h => !gameState.eliminated.includes(h));
+            const activeNormal = active.filter(p => !gameState.hiddenIndices.includes(gameState.players.indexOf(p))).length;
+
+            if (!hiddenAlive) showFinalResult(true);
+            else if (activeNormal <= 1) showFinalResult(false);
+            else startDiscussion();
+        }
+
+        // ===== KING & TRAITOR FUNCTIONS =====
+        function showKingTraitorSetup() {
+            showScreen('screenKingSetup');
+            updateKTPlayerInputs();
+        }
+
+        function selectKTPlayers(count) {
+            ktState.playerCount = count;
+            document.querySelectorAll('.count-btn[data-ktcount]').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.ktcount) === count);
+            });
+            updateKTPlayerInputs();
+        }
+
+        function updateKTPlayerInputs() {
+            const container = document.getElementById('ktPlayerNamesContainer');
+            container.innerHTML = '';
+            for (let i = 1; i <= ktState.playerCount; i++) {
+                container.innerHTML += '<input type="text" class="player-name-input" id="ktPlayerName' + i + '" placeholder="اسم اللاعب ' + i + '" value="لاعب ' + i + '">';
+            }
+        }
+
+        function selectKTCategory(cat) {
+            ktState.category = cat;
+            document.querySelectorAll('.cat-btn[data-ktcat]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.ktcat === cat);
+            });
+        }
+
+        function startKingTraitorGame() {
+            ktState.players = [];
+            for (let i = 1; i <= ktState.playerCount; i++) {
+                ktState.players.push(document.getElementById('ktPlayerName' + i).value.trim() || 'لاعب ' + i);
+            }
+
+            const words = wordsData[ktState.category];
+            ktState.word = words[Math.floor(Math.random() * words.length)];
+            ktState.hint = generateHint(ktState.word, ktState.category);
+
+            // Assign roles: 1 King, 1 Traitor, rest Citizens
+            const indices = [...Array(ktState.playerCount).keys()];
+            // Shuffle
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+            ktState.kingIndex = indices[0];
+            ktState.traitorIndex = indices[1];
+
+            ktState.currentPlayer = 0;
+            ktState.speakerQueue = [];
+            ktState.currentSpeakerIndex = 0;
+
+            // Reset phases
+            document.querySelectorAll('#screenKingPlay .phase').forEach(p => p.classList.remove('active'));
+            document.getElementById('ktPhase1').classList.add('active');
+            document.getElementById('ktPhase1').style.display = 'block';
+
+            resetKTCard();
+            showScreen('screenKingPlay');
+            updateKTTurnBadge();
+        }
+
+        function resetKTCard() {
+            document.getElementById('ktCardReveal').classList.remove('flipped');
+            document.getElementById('ktNextBtn').style.display = 'none';
+            document.getElementById('ktRoleDisplay').textContent = '---';
+            document.getElementById('ktRoleHint').textContent = '---';
+            document.getElementById('ktKingBadge').style.display = 'none';
+            document.getElementById('ktTraitorBadge').style.display = 'none';
+            document.getElementById('ktCitizenBadge').style.display = 'none';
+        }
+
+        function updateKTTurnBadge() {
+            document.getElementById('ktTurnBadge').textContent = 'دور ' + ktState.players[ktState.currentPlayer];
+        }
+
+        function flipKTCard() {
+            const card = document.getElementById('ktCardReveal');
+            if (card.classList.contains('flipped')) return;
+
+            card.classList.add('flipped');
+            const idx = ktState.currentPlayer;
+
+            if (idx === ktState.kingIndex) {
+                document.getElementById('ktRoleDisplay').textContent = '👑 الملك';
+                document.getElementById('ktRoleHint').textContent = 'اكتشف الخائن!';
+                document.getElementById('ktKingBadge').style.display = 'block';
+                document.getElementById('ktTraitorBadge').style.display = 'none';
+                document.getElementById('ktCitizenBadge').style.display = 'none';
+            } else if (idx === ktState.traitorIndex) {
+                document.getElementById('ktRoleDisplay').textContent = '🗡️ الخائن';
+                document.getElementById('ktRoleHint').textContent = 'تلميح: ' + ktState.hint;
+                document.getElementById('ktKingBadge').style.display = 'none';
+                document.getElementById('ktTraitorBadge').style.display = 'block';
+                document.getElementById('ktCitizenBadge').style.display = 'none';
+            } else {
+                document.getElementById('ktRoleDisplay').textContent = '🏘️ رعية';
+                document.getElementById('ktRoleHint').textContent = 'الكلمة: ' + ktState.word;
+                document.getElementById('ktKingBadge').style.display = 'none';
+                document.getElementById('ktTraitorBadge').style.display = 'none';
+                document.getElementById('ktCitizenBadge').style.display = 'block';
+            }
+
+            document.getElementById('ktNextBtn').style.display = 'block';
+        }
+
+        function ktNextPlayer() {
+            ktState.currentPlayer++;
+            if (ktState.currentPlayer >= ktState.playerCount) {
+                document.getElementById('ktPhase1').style.display = 'none';
+                document.getElementById('ktPhase1').classList.remove('active');
+                ktStartDiscussion();
+            } else {
+                resetKTCard();
+                updateKTTurnBadge();
+            }
+        }
+
+        function ktStartDiscussion() {
+            document.getElementById('ktPhase2').classList.add('active');
+
+            ktState.speakerQueue = [...Array(ktState.playerCount).keys()];
+            ktState.currentSpeakerIndex = 0;
+
+            const container = document.getElementById('ktDiscussionPlayers');
+            container.innerHTML = '';
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            ktState.players.forEach((player, index) => {
+                const div = document.createElement('div');
+                div.className = 'disc-player';
+                div.id = 'ktDiscPlayer_' + index;
+                div.innerHTML = '<div class="disc-avatar">' + emojis[index % emojis.length] + '</div><div class="disc-name">' + player + '</div>';
+                container.appendChild(div);
+            });
+
+            ktStartSpeakerTurn();
+        }
+
+        function ktStartSpeakerTurn() {
+            if (ktState.currentSpeakerIndex >= ktState.speakerQueue.length) {
+                document.getElementById('ktNextSpeakerBtn').style.display = 'none';
+                document.getElementById('ktSkipToVoteBtn').style.display = 'block';
+                document.getElementById('ktDiscussionSubtitle').textContent = 'انتهت جولة النقاش!';
+                document.getElementById('ktSpeakerName').textContent = '---';
+                document.getElementById('ktSpeakerEmoji').textContent = '✅';
+                document.getElementById('ktDiscussionTimer').textContent = '0';
+                clearInterval(ktState.timer);
+                return;
+            }
+
+            const speakerIdx = ktState.speakerQueue[ktState.currentSpeakerIndex];
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            document.getElementById('ktSpeakerEmoji').textContent = emojis[speakerIdx % emojis.length];
+            document.getElementById('ktSpeakerName').textContent = ktState.players[speakerIdx];
+            document.getElementById('ktDiscussionSubtitle').textContent = 'اللاعب ' + (ktState.currentSpeakerIndex + 1) + ' من ' + ktState.speakerQueue.length;
+            document.getElementById('ktNextSpeakerBtn').style.display = 'block';
+            document.getElementById('ktSkipToVoteBtn').style.display = 'none';
+
+            document.querySelectorAll('#ktDiscussionPlayers .disc-player').forEach(el => {
+                el.style.borderColor = 'var(--card-border)';
+                el.style.background = 'var(--card-bg)';
+                el.style.transform = '';
+            });
+            const currentEl = document.getElementById('ktDiscPlayer_' + speakerIdx);
+            if (currentEl) {
+                currentEl.style.borderColor = 'var(--primary)';
+                currentEl.style.background = 'rgba(201,168,76,0.08)';
+                currentEl.style.transform = 'scale(1.05)';
+            }
+
+            ktState.timerSeconds = 30;
+            document.getElementById('ktDiscussionTimer').textContent = ktState.timerSeconds;
+            clearInterval(ktState.timer);
+            ktState.timer = setInterval(() => {
+                ktState.timerSeconds--;
+                document.getElementById('ktDiscussionTimer').textContent = ktState.timerSeconds;
+                if (ktState.timerSeconds <= 0) {
+                    clearInterval(ktState.timer);
+                    ktNextSpeaker();
+                }
+            }, 1000);
+        }
+
+        function ktNextSpeaker() {
+            clearInterval(ktState.timer);
+            ktState.currentSpeakerIndex++;
+            ktStartSpeakerTurn();
+        }
+
+        function ktEndDiscussion() {
+            clearInterval(ktState.timer);
+            document.getElementById('ktPhase2').classList.remove('active');
+            ktStartKingGuess();
+        }
+
+        function ktStartKingGuess() {
+            document.getElementById('ktPhase3').classList.add('active');
+            document.getElementById('ktKingQuestion').textContent = 'يا ' + ktState.players[ktState.kingIndex] + '، من الخائن برأيك؟ 🤔';
+
+            const container = document.getElementById('ktKingOptions');
+            container.innerHTML = '';
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            ktState.players.forEach((player, index) => {
+                if (index === ktState.kingIndex) return; // King can't vote for himself
+
+                const btn = document.createElement('button');
+                btn.className = 'vote-btn';
+                btn.innerHTML = '<span style="font-size:2.5rem;display:block;margin-bottom:8px;">' + emojis[index % emojis.length] + '</span>' + player;
+                btn.onclick = () => ktKingGuess(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function ktKingGuess(guessedIndex) {
+            const isCorrect = guessedIndex === ktState.traitorIndex;
+
+            document.getElementById('ktPhase3').classList.remove('active');
+            document.getElementById('ktPhase4').classList.add('active');
+
+            if (isCorrect) {
+                document.getElementById('ktFinalIcon').textContent = '👑';
+                document.getElementById('ktFinalText').textContent = 'الملك والرعية فازوا!';
+                document.getElementById('ktFinalDesc').textContent = 'تم اكتشاف الخائن بنجاح!';
+            } else {
+                document.getElementById('ktFinalIcon').textContent = '🗡️';
+                document.getElementById('ktFinalText').textContent = 'الخائن فاز!';
+                document.getElementById('ktFinalDesc').textContent = 'تمكن الخائن من خداع الملك!';
+            }
+            document.getElementById('ktFinalWord').textContent = 'الكلمة كانت: ' + ktState.word;
+
+            const container = document.getElementById('ktFinalPlayers');
+            container.innerHTML = '<h4 style="margin-bottom:10px;">👥 اللاعبين والأدوار</h4>';
+            const emojis = ['😎','🤠','🥸','🤓','🦁','🐼','🦊','🐺'];
+
+            ktState.players.forEach((player, index) => {
+                const div = document.createElement('div');
+                div.className = 'final-player-row';
+                let roleClass, roleText;
+                if (index === ktState.kingIndex) { roleClass = 'role-hidden-final'; roleText = '👑 الملك'; }
+                else if (index === ktState.traitorIndex) { roleClass = 'role-eliminated'; roleText = '🗡️ الخائن'; }
+                else { roleClass = 'role-normal-final'; roleText = '🏘️ رعية'; }
+                div.innerHTML = '<span class="final-player-name">' + emojis[index % emojis.length] + ' ' + player + '</span><span class="final-player-role ' + roleClass + '">' + roleText + '</span>';
+                container.appendChild(div);
+            });
+        }
+
+        // ===== GAME LIBRARY & LOCAL ADMIN PANEL =====
+        const GAME_LIBRARY_KEY = 'weGuysGameLibraryV1';
+        let gameLibrary = [];
+        let editingGameId = null;
+        let pendingGameImage = '';
+
+        function loadGameLibrary() {
+            let storedLibrary = null;
+            try { storedLibrary = localStorage.getItem(GAME_LIBRARY_KEY); gameLibrary = storedLibrary ? JSON.parse(storedLibrary) : []; } catch(e) { gameLibrary = []; storedLibrary = null; }
+            if (storedLibrary === null) {
+                const cards = [...document.querySelectorAll('#screenHome .games-grid .game-card-wrapper')];
+                gameLibrary = cards.map((wrap, i) => ({
+                    id: 'default-' + i,
+                    name: wrap.querySelector('.game-name')?.textContent.trim() || 'لعبة',
+                    desc: wrap.querySelector('.game-desc')?.textContent.trim() || '',
+                    image: wrap.querySelector('.game-img')?.src || '',
+                    featured: wrap.querySelector('.game-card')?.classList.contains('featured') || false,
+                    playable: i === 0
+                }));
+                persistGameLibrary();
+            }
+            renderGameLibrary();
+        }
+        function persistGameLibrary() {
+            try { localStorage.setItem(GAME_LIBRARY_KEY, JSON.stringify(gameLibrary)); }
+            catch(e) { alert('مساحة التخزين ممتلئة. اختار صورة أصغر.'); }
+        }
+        function renderGameLibrary() {
+            const grid = document.querySelector('#screenHome .games-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            gameLibrary.forEach(game => {
+                const wrap = document.createElement('div'); wrap.className = 'game-card-wrapper';
+                const card = document.createElement('div'); card.className = 'game-card' + (game.featured ? ' featured' : '');
+                card.addEventListener('click', () => game.playable ? showGameSetup() : showComingSoon());
+                if (game.featured) { const hot=document.createElement('span'); hot.className='hot-badge'; hot.textContent='HOT 🔥'; card.appendChild(hot); }
+                const inner=document.createElement('div'); inner.className='game-card-inner';
+                const icon=document.createElement('div'); icon.className='game-icon-3d';
+                const front=document.createElement('div'); front.className='icon-front';
+                if (game.image) { const img=document.createElement('img'); img.className='game-img'; img.src=game.image; img.alt=game.name; front.appendChild(img); }
+                else front.textContent='🎮';
+                const side=document.createElement('div'); side.className='icon-side';
+                const shadow=document.createElement('div'); shadow.className='icon-shadow';
+                icon.append(front,side,shadow);
+                const info=document.createElement('div'); info.className='game-info';
+                const name=document.createElement('div'); name.className='game-name'; name.textContent=game.name;
+                const desc=document.createElement('div'); desc.className='game-desc'; desc.textContent=game.desc;
+                const play=document.createElement('div'); play.className='game-play-btn'; play.innerHTML=game.playable?'ابدأ اللعب <i class="fas fa-play"></i>':'قريباً <i class="fas fa-clock"></i>';
+                info.append(name,desc,play); inner.append(icon,info); card.appendChild(inner); wrap.appendChild(card); grid.appendChild(wrap);
+            });
+            renderAdminGames();
+        }
+        function showAdminPanel() { renderAdminGames(); showScreen('screenAdmin'); }
+        function compressImage(file) {
+            return new Promise((resolve,reject) => {
+                const reader=new FileReader();
+                reader.onerror=reject;
+                reader.onload=()=>{ const img=new Image(); img.onerror=reject; img.onload=()=>{
+                    const max=900, scale=Math.min(1,max/Math.max(img.width,img.height));
+                    const canvas=document.createElement('canvas'); canvas.width=Math.round(img.width*scale); canvas.height=Math.round(img.height*scale);
+                    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg',0.78));
+                }; img.src=reader.result; };
+                reader.readAsDataURL(file);
+            });
+        }
+        document.addEventListener('change', async e => {
+            if (e.target.id !== 'adminGameImage' || !e.target.files[0]) return;
+            try { pendingGameImage=await compressImage(e.target.files[0]); document.getElementById('adminImagePreview').innerHTML='<img alt="معاينة الصورة" src="'+pendingGameImage+'" style="width:110px;height:110px;object-fit:cover;border-radius:16px;">'; }
+            catch(err) { alert('تعذر قراءة الصورة'); }
+        });
+        function saveAdminGame() {
+            const name=document.getElementById('adminGameName').value.trim();
+            const desc=document.getElementById('adminGameDesc').value.trim();
+            if (!name) { alert('اكتب اسم اللعبة'); return; }
+            if (editingGameId) {
+                const game=gameLibrary.find(g=>g.id===editingGameId); if (!game) return;
+                game.name=name; game.desc=desc; if (pendingGameImage) game.image=pendingGameImage;
+            } else {
+                gameLibrary.push({id:'game-'+Date.now(),name,desc,image:pendingGameImage,featured:false,playable:false});
+            }
+            persistGameLibrary(); renderGameLibrary(); resetAdminForm();
+        }
+        function editAdminGame(id) {
+            const game=gameLibrary.find(g=>g.id===id); if (!game) return;
+            editingGameId=id; pendingGameImage='';
+            document.getElementById('adminFormTitle').textContent='✏️ تعديل اللعبة';
+            document.getElementById('adminGameName').value=game.name;
+            document.getElementById('adminGameDesc').value=game.desc;
+            document.getElementById('adminGameImage').value='';
+            document.getElementById('adminImagePreview').innerHTML=game.image?'<img alt="صورة اللعبة" src="'+game.image+'" style="width:110px;height:110px;object-fit:cover;border-radius:16px;">':'';
+            window.scrollTo(0,0);
+        }
+        function deleteAdminGame(id) {
+            const game=gameLibrary.find(g=>g.id===id); if (!game || !confirm('تحذف لعبة '+game.name+'؟')) return;
+            gameLibrary=gameLibrary.filter(g=>g.id!==id); persistGameLibrary(); renderGameLibrary();
+            if (editingGameId===id) resetAdminForm();
+        }
+        function resetAdminForm() {
+            editingGameId=null; pendingGameImage='';
+            document.getElementById('adminFormTitle').textContent='➕ إضافة لعبة جديدة';
+            document.getElementById('adminGameName').value=''; document.getElementById('adminGameDesc').value='';
+            document.getElementById('adminGameImage').value=''; document.getElementById('adminImagePreview').innerHTML='';
+        }
+        function renderAdminGames() {
+            const list=document.getElementById('adminGamesList'); if (!list) return;
+            list.innerHTML='';
+            gameLibrary.forEach(game=>{
+                const row=document.createElement('div'); row.className='admin-game-row';
+                const img=document.createElement('img'); img.src=game.image||''; img.alt=game.name;
+                const info=document.createElement('div'); info.style.flex='1';
+                const title=document.createElement('strong'); title.textContent=game.name;
+                const sub=document.createElement('div'); sub.style.cssText='font-size:12px;color:var(--text-light)'; sub.textContent=game.playable?'لعبة مفعلة':'قريباً';
+                info.append(title,sub);
+                const actions=document.createElement('div');
+                const edit=document.createElement('button'); edit.className='admin-action'; edit.textContent='تعديل'; edit.onclick=()=>editAdminGame(game.id);
+                const del=document.createElement('button'); del.className='admin-action danger'; del.textContent='حذف'; del.onclick=()=>deleteAdminGame(game.id);
+                actions.append(edit,del); row.append(img,info,actions); list.appendChild(row);
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updatePlayerInputs();
+            updateKTPlayerInputs();
+            loadGameLibrary();
+        });
+    </script>
+</body>
+</html>
