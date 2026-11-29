@@ -476,10 +476,32 @@
         <div id="adminGamesList"></div>
     </div>
 
-    <nav class="bottom-nav">
-        <button onclick="showAdminPanel()"><i class="fas fa-sliders-h"></i> لوحة التحكم</button>
+    <nav class="bottom-nav" style="gap:8px;flex-wrap:wrap;">
+        <button id="googleLoginBtn" onclick="signInWithGoogle()" style="display:none;background:#4285F4;"><i class="fab fa-google"></i> دخول Google</button>
+        <button id="guestLoginBtn" onclick="signInAsGuest()" style="display:none;background:#555;"><i class="fas fa-user"></i> دخول كزائر</button>
+        <button id="adminNavBtn" onclick="showAdminPanel()" style="display:none;"><i class="fas fa-sliders-h"></i> لوحة التحكم</button>
+        <span id="authStatus" style="font-size:12px;color:var(--text-medium);font-weight:700;"></span>
     </nav>
 
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script>
+        // Firebase connection for We Guys
+        const firebaseConfig = {
+            apiKey: "AIzaSyACnvGQeLNp7V3qZJW2mXsY3OnnL59O6x0",
+            authDomain: "weguys-39584.firebaseapp.com",
+            projectId: "weguys-39584",
+            storageBucket: "weguys-39584.firebasestorage.app",
+            messagingSenderId: "286833289264",
+            appId: "1:286833289264:web:5e5e89e6bc590ad73465f5",
+            measurementId: "G-4HN9EX0XFZ"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        window.weGuysAuth = firebase.auth();
+        window.weGuysDb = firebase.firestore();
+        window.WE_GUYS_OWNER_UID = "V26t3Cwa1LWyEllYK1zx9vUbqx32";
+    </script>
     <script>
         // ===== WORDS DATA =====
         const wordsData = {
@@ -1339,20 +1361,22 @@
         let pendingGameImage = '';
 
         function loadGameLibrary() {
+            // The built-in game is pinned in code and is never stored in the editable library.
             let storedLibrary = null;
             try { storedLibrary = localStorage.getItem(GAME_LIBRARY_KEY); gameLibrary = storedLibrary ? JSON.parse(storedLibrary) : []; } catch(e) { gameLibrary = []; storedLibrary = null; }
             if (storedLibrary === null) {
                 const cards = [...document.querySelectorAll('#screenHome .games-grid .game-card-wrapper')];
-                gameLibrary = cards.map((wrap, i) => ({
-                    id: 'default-' + i,
+                gameLibrary = cards.slice(1).map((wrap, i) => ({
+                    id: 'default-' + (i + 1),
                     name: wrap.querySelector('.game-name')?.textContent.trim() || 'لعبة',
                     desc: wrap.querySelector('.game-desc')?.textContent.trim() || '',
                     image: wrap.querySelector('.game-img')?.src || '',
                     featured: wrap.querySelector('.game-card')?.classList.contains('featured') || false,
-                    playable: i === 0
+                    playable: false
                 }));
                 persistGameLibrary();
             }
+            gameLibrary = gameLibrary.filter(g => g && g.id !== 'default-0' && g.id !== 'core-hidden-game');
             renderGameLibrary();
         }
         function persistGameLibrary() {
@@ -1363,6 +1387,22 @@
             const grid = document.querySelector('#screenHome .games-grid');
             if (!grid) return;
             grid.innerHTML = '';
+            // Permanent built-in game: cannot be edited or deleted from the admin panel.
+            const coreWrap = document.createElement('div'); coreWrap.className = 'game-card-wrapper';
+            const coreCard = document.createElement('div'); coreCard.className = 'game-card featured';
+            coreCard.addEventListener('click', showGameSetup);
+            const coreHot = document.createElement('span'); coreHot.className = 'hot-badge'; coreHot.textContent = 'HOT 🔥';
+            const coreInner = document.createElement('div'); coreInner.className = 'game-card-inner';
+            const coreIcon = document.createElement('div'); coreIcon.className = 'game-icon-3d';
+            const coreFront = document.createElement('div'); coreFront.className = 'icon-front';
+            const coreImg = document.createElement('img'); coreImg.className = 'game-img'; coreImg.src = 'https://kimi-web-img.moonshot.cn/img/revealpi.com/443b38c29d3549fa0e5e7fcfd90401c677ed1d68.jpg'; coreImg.alt = 'اللهو الخفي'; coreFront.appendChild(coreImg);
+            const coreSide = document.createElement('div'); coreSide.className = 'icon-side'; const coreShadow = document.createElement('div'); coreShadow.className = 'icon-shadow';
+            coreIcon.append(coreFront, coreSide, coreShadow);
+            const coreInfo = document.createElement('div'); coreInfo.className = 'game-info';
+            const coreName = document.createElement('div'); coreName.className = 'game-name'; coreName.textContent = 'اللهو الخفي';
+            const coreDesc = document.createElement('div'); coreDesc.className = 'game-desc'; coreDesc.textContent = 'اكتشف من اللهو الخفي بين اللاعبين!';
+            const corePlay = document.createElement('div'); corePlay.className = 'game-play-btn'; corePlay.innerHTML = 'ابدأ اللعب <i class="fas fa-play"></i>';
+            coreInfo.append(coreName, coreDesc, corePlay); coreInner.append(coreIcon, coreInfo); coreCard.append(coreHot, coreInner); coreWrap.appendChild(coreCard); grid.appendChild(coreWrap);
             gameLibrary.forEach(game => {
                 const wrap = document.createElement('div'); wrap.className = 'game-card-wrapper';
                 const card = document.createElement('div'); card.className = 'game-card' + (game.featured ? ' featured' : '');
@@ -1403,17 +1443,26 @@
             try { pendingGameImage=await compressImage(e.target.files[0]); document.getElementById('adminImagePreview').innerHTML='<img alt="معاينة الصورة" src="'+pendingGameImage+'" style="width:110px;height:110px;object-fit:cover;border-radius:16px;">'; }
             catch(err) { alert('تعذر قراءة الصورة'); }
         });
-        function saveAdminGame() {
+        async function saveAdminGame() {
+            if (!window.weGuysAuth.currentUser || window.weGuysAuth.currentUser.uid !== window.WE_GUYS_OWNER_UID) { alert('سجّل الدخول بحساب المالك أولاً'); return; }
             const name=document.getElementById('adminGameName').value.trim();
             const desc=document.getElementById('adminGameDesc').value.trim();
             if (!name) { alert('اكتب اسم اللعبة'); return; }
+            let game;
             if (editingGameId) {
-                const game=gameLibrary.find(g=>g.id===editingGameId); if (!game) return;
+                game=gameLibrary.find(g=>g.id===editingGameId); if (!game) return;
                 game.name=name; game.desc=desc; if (pendingGameImage) game.image=pendingGameImage;
             } else {
-                gameLibrary.push({id:'game-'+Date.now(),name,desc,image:pendingGameImage,featured:false,playable:false});
+                game={id:'game-'+Date.now(),name,desc,image:pendingGameImage,featured:false,playable:false};
+                gameLibrary.push(game);
             }
-            persistGameLibrary(); renderGameLibrary(); resetAdminForm();
+            try {
+                const imageSize = (game.image || '').length;
+                if (imageSize > 650000) throw new Error('الصورة كبيرة؛ اختار صورة أصغر من فضلك');
+                await window.weGuysDb.collection('games').doc(game.id).set({id:game.id,name:game.name,desc:game.desc,image:game.image || '',featured:!!game.featured,playable:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+                persistGameLibrary(); renderGameLibrary(); resetAdminForm();
+                alert('تم حفظ اللعبة على Firebase');
+            } catch(err) { alert('تعذر الحفظ على Firebase: '+(err.message || err)); }
         }
         function editAdminGame(id) {
             const game=gameLibrary.find(g=>g.id===id); if (!game) return;
@@ -1425,10 +1474,14 @@
             document.getElementById('adminImagePreview').innerHTML=game.image?'<img alt="صورة اللعبة" src="'+game.image+'" style="width:110px;height:110px;object-fit:cover;border-radius:16px;">':'';
             window.scrollTo(0,0);
         }
-        function deleteAdminGame(id) {
+        async function deleteAdminGame(id) {
             const game=gameLibrary.find(g=>g.id===id); if (!game || !confirm('تحذف لعبة '+game.name+'؟')) return;
-            gameLibrary=gameLibrary.filter(g=>g.id!==id); persistGameLibrary(); renderGameLibrary();
-            if (editingGameId===id) resetAdminForm();
+            if (!window.weGuysAuth.currentUser || window.weGuysAuth.currentUser.uid !== window.WE_GUYS_OWNER_UID) { alert('غير مصرح'); return; }
+            try {
+                await window.weGuysDb.collection('games').doc(id).delete();
+                gameLibrary=gameLibrary.filter(g=>g.id!==id); persistGameLibrary(); renderGameLibrary();
+                if (editingGameId===id) resetAdminForm();
+            } catch(err) { alert('تعذر حذف اللعبة من Firebase: '+(err.message || err)); }
         }
         function resetAdminForm() {
             editingGameId=null; pendingGameImage='';
@@ -1452,6 +1505,41 @@
                 actions.append(edit,del); row.append(img,info,actions); list.appendChild(row);
             });
         }
+
+        // ===== FIREBASE AUTH + LIVE GAME SYNC =====
+        async function signInWithGoogle() {
+            try { const provider = new firebase.auth.GoogleAuthProvider(); await window.weGuysAuth.signInWithPopup(provider); }
+            catch (e) { alert('تعذر تسجيل الدخول بجوجل: ' + (e.message || e)); }
+        }
+        async function signInAsGuest() {
+            try { await window.weGuysAuth.signInAnonymously(); }
+            catch (e) { alert('تعذر الدخول كزائر: ' + (e.message || e)); }
+        }
+        window.signInWithGoogle = signInWithGoogle;
+        window.signInAsGuest = signInAsGuest;
+        function startGamesRealtimeSync() {
+            window.weGuysDb.collection('games').onSnapshot(snapshot => {
+                const cloudGames = snapshot.docs.map(d => ({...d.data(), id:d.id, playable:false}));
+                gameLibrary = cloudGames;
+                persistGameLibrary(); renderGameLibrary();
+            }, error => console.warn('Games sync:', error));
+        }
+        window.weGuysAuth.onAuthStateChanged(async user => {
+            const googleBtn=document.getElementById('googleLoginBtn');
+            const guestBtn=document.getElementById('guestLoginBtn');
+            const adminBtn=document.getElementById('adminNavBtn');
+            const status=document.getElementById('authStatus');
+            const isOwner=!!user && user.uid===window.WE_GUYS_OWNER_UID;
+            if (googleBtn) googleBtn.style.display=user?'none':'block';
+            if (guestBtn) guestBtn.style.display=user?'none':'block';
+            if (adminBtn) adminBtn.style.display=isOwner?'block':'none';
+            if (status) status.textContent=!user?'غير مسجل':(isOwner?'المالك مسجل':'تم تسجيل الدخول');
+            if (isOwner) startGamesRealtimeSync();
+            else if (user) {
+                // Public users can load games only after Firestore read rules are opened to authenticated users.
+                startGamesRealtimeSync();
+            }
+        });
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
