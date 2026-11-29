@@ -88,9 +88,14 @@
         .admin-action.danger { background:linear-gradient(135deg,#e74c3c,#c0392b); }
         .admin-game-row { display:flex; align-items:center; gap:12px; background:#fff; padding:12px; border:1px solid var(--card-border); border-radius:14px; margin:8px 0; }
         .admin-game-row img { width:54px; height:54px; object-fit:cover; border-radius:10px; }
-        .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:500; display:flex; justify-content:center; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.97); border-top:1px solid var(--card-border); box-shadow:0 -5px 22px rgba(0,0,0,.08); }
-        .bottom-nav button { width:min(600px,100%); border:0; border-radius:15px; padding:12px; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font:800 15px 'Cairo'; cursor:pointer; }
-        .bottom-nav button i { margin-left:8px; }
+        .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:500; display:none; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.97); border-top:1px solid var(--card-border); box-shadow:0 -5px 22px rgba(0,0,0,.08); backdrop-filter:blur(14px); }
+        .bottom-nav button { min-width:0; border:0; border-radius:13px; padding:7px 2px 5px; background:transparent; color:#a5a5b5; font:700 11px 'Cairo',sans-serif; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; transition:all .2s ease; }
+        .bottom-nav button i { font-size:21px; line-height:1; }
+        .bottom-nav button.active { color:#6b21d8; background:linear-gradient(180deg,rgba(123,45,220,.12),rgba(201,168,76,.08)); }
+        .bottom-nav button:active { transform:scale(.94); }
+        body { padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
+        .nav-placeholder { text-align:center; padding:55px 20px; }
+        .nav-placeholder .nav-big-icon { font-size:3.5rem; color:var(--primary); margin-bottom:15px; }
         .game-icon-3d .icon-side { position: absolute; bottom: -8px; left: 8px; right: -8px; height: 16px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); border-radius: 0 0 22px 22px; transform: rotateX(-60deg); transform-origin: top; opacity: 0.6; filter: blur(2px); }
         .game-icon-3d .icon-shadow { position: absolute; bottom: -15px; left: 10%; width: 80%; height: 20px; background: radial-gradient(ellipse, rgba(201,168,76,0.3) 0%, transparent 70%); border-radius: 50%; transform: rotateX(80deg); }
         .game-card .game-info { flex: 1; text-align: right; }
@@ -520,15 +525,40 @@
         <div id="adminGamesList"></div>
     </div>
 
-    <nav class="bottom-nav" style="gap:8px;flex-wrap:wrap;">
-        <button id="adminNavBtn" onclick="showAdminPanel()" style="display:none;"><i class="fas fa-sliders-h"></i> لوحة التحكم</button>
-        <span id="authStatus" style="font-size:12px;color:var(--text-medium);font-weight:700;"></span>
+    <!-- Main bottom navigation: visible to every signed-in user -->
+    <nav class="bottom-nav" id="mainBottomNav" aria-label="القائمة الرئيسية">
+        <button type="button" data-nav="profile" onclick="navigateMain('profile')"><i class="far fa-user"></i><span>أنا</span></button>
+        <button type="button" data-nav="discover" onclick="navigateMain('discover')"><i class="far fa-compass"></i><span>الاكتشاف</span></button>
+        <button type="button" data-nav="messages" onclick="navigateMain('messages')"><i class="far fa-comments"></i><span>الرسائل</span></button>
+        <button type="button" data-nav="rooms" onclick="navigateMain('rooms')"><i class="fas fa-headphones-alt"></i><span>الغرف الصوتية</span></button>
+        <button type="button" data-nav="home" class="active" onclick="navigateMain('home')"><i class="fas fa-house"></i><span>الرئيسية</span></button>
     </nav>
+    <span id="authStatus" style="display:none;"></span>
 
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <div id="screenProfile" class="screen">
+        <div class="nav-placeholder"><div class="nav-big-icon"><i class="far fa-user-circle"></i></div><h2>أنا</h2><p>ملفك الشخصي وإعدادات حسابك قريباً</p><button id="adminNavBtn" class="admin-action" onclick="showAdminPanel()" style="display:none;margin-top:18px;"><i class="fas fa-sliders-h"></i> لوحة التحكم</button></div>
+    </div>
+    <div id="screenDiscover" class="screen">
+        <div class="nav-placeholder"><div class="nav-big-icon"><i class="far fa-compass"></i></div><h2>الاكتشاف</h2><p>اكتشف الألعاب والمحتوى الجديد</p></div>
+    </div>
+    <div id="screenMessages" class="screen">
+        <div class="nav-placeholder"><div class="nav-big-icon"><i class="far fa-comments"></i></div><h2>الرسائل</h2><p>محادثاتك مع الأصدقاء ستظهر هنا</p></div>
+    </div>
+    <div id="screenRooms" class="screen">
+        <div class="nav-placeholder"><div class="nav-big-icon"><i class="fas fa-headphones-alt"></i></div><h2>الغرف الصوتية</h2><p>انضم إلى غرفة صوتية أو أنشئ غرفتك قريباً</p></div>
+    </div>
+
     <script>
+        function navigateMain(section) {
+            const map = {home:'screenHome', profile:'screenProfile', discover:'screenDiscover', messages:'screenMessages', rooms:'screenRooms'};
+            if (!map[section]) return;
+            showScreen(map[section]);
+            document.querySelectorAll('#mainBottomNav button').forEach(btn => btn.classList.toggle('active', btn.dataset.nav === section));
+        }
+
         // Firebase connection for We Guys
         const firebaseConfig = {
             apiKey: "AIzaSyACnvGQeLNp7V3qZJW2mXsY3OnnL59O6x0",
@@ -1568,13 +1598,15 @@
         }
         window.weGuysAuth.onAuthStateChanged(async user => {
             const adminBtn=document.getElementById('adminNavBtn');
+            const mainNav=document.getElementById('mainBottomNav');
             const status=document.getElementById('authStatus');
             const loginGate=document.getElementById('loginGate');
             const loginError=document.getElementById('loginError');
             const isOwner=!!user && user.uid===window.WE_GUYS_OWNER_UID;
             if (loginGate) loginGate.classList.toggle('is-hidden', !!user);
             if (loginError) loginError.textContent='';
-            if (adminBtn) adminBtn.style.display=isOwner?'block':'none';
+            if (adminBtn) adminBtn.style.display=isOwner?'inline-flex':'none';
+            if (mainNav) mainNav.style.display=user?'grid':'none';
             if (status) status.textContent=!user?'بانتظار تسجيل الدخول':(isOwner?'المالك مسجل':(user.isAnonymous?'داخل كزائر':'تم تسجيل الدخول'));
             if (isOwner) startGamesRealtimeSync();
             else if (user) {
