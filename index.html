@@ -254,6 +254,15 @@
         @keyframes loginRise{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
         @media(max-height:700px){.login-card{padding:16px 20px}.login-mascot-wrap{width:135px;height:135px}.login-brand{font-size:1.9rem}.login-tagline{margin:5px 0 13px}}
         @media(prefers-reduced-motion:reduce){.login-gate::before,.login-gate::after,.login-mascot-wrap,.login-card{animation:none}}
+
+        .profile-menu{max-width:560px;margin:0 auto;padding:8px 0 30px}
+        .profile-hero{background:linear-gradient(135deg,#32106f,#7925d5 58%,#f0b928);color:#fff;border-radius:24px;padding:24px 20px;margin:8px 0 18px;box-shadow:0 12px 28px #6424a533}
+        .profile-hero i{font-size:34px;margin-bottom:8px}.profile-hero h2{margin:0 0 4px;font-size:23px}.profile-hero p{opacity:.85;font-size:13px}
+        .profile-menu-list{display:grid;gap:10px}.profile-menu-item{width:100%;display:flex;align-items:center;gap:14px;text-align:start;padding:15px;border:1px solid var(--card-border);border-radius:17px;background:#fff;color:var(--text-dark);font:700 15px 'Cairo',sans-serif;box-shadow:var(--shadow-soft);cursor:pointer}
+        .profile-menu-item .menu-ico{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#f2e8ff,#fff4d7);color:#7025c8;font-size:19px;flex-shrink:0}.profile-menu-item .menu-arrow{margin-inline-start:auto;color:#aaa}
+        .profile-subpage{max-width:560px;margin:0 auto}.profile-subpage .setup-card{margin-top:12px}.profile-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px;border-bottom:1px solid var(--card-border)}
+        .profile-option:last-child{border-bottom:0}.profile-option button{border:0;border-radius:12px;padding:10px 15px;background:#7025c8;color:#fff;font:700 13px 'Cairo',sans-serif}
+        .logout-action{background:linear-gradient(135deg,#e74c3c,#b92727)!important;color:#fff!important}
     </style>
 </head>
 <body>
@@ -539,8 +548,24 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
     <div id="screenProfile" class="screen">
-        <div class="nav-placeholder"><div class="nav-big-icon"><i class="far fa-user-circle"></i></div><h2>أنا</h2><p>ملفك الشخصي وإعدادات حسابك قريباً</p><button id="adminNavBtn" class="admin-action" onclick="showAdminPanel()" style="display:none;margin-top:18px;"><i class="fas fa-sliders-h"></i> لوحة التحكم</button></div>
+      <div class="profile-menu">
+        <div class="profile-hero"><i class="fas fa-user-astronaut"></i><h2 data-ar="أنا" data-en="My profile">أنا</h2><p data-ar="حسابك وكل ما يخص تجربتك في We Guys" data-en="Your account and your We Guys experience">حسابك وكل ما يخص تجربتك في We Guys</p></div>
+        <div class="profile-menu-list">
+          <button class="profile-menu-item" onclick="openProfilePage('settings')"><span class="menu-ico"><i class="fas fa-sliders-h"></i></span><span data-ar="الإعدادات" data-en="Settings">الإعدادات</span><i class="fas fa-chevron-left menu-arrow"></i></button>
+          <button class="profile-menu-item" onclick="openProfilePage('language')"><span class="menu-ico"><i class="fas fa-globe"></i></span><span data-ar="اللغة" data-en="Language">اللغة</span><i class="fas fa-chevron-left menu-arrow"></i></button>
+          <button class="profile-menu-item" onclick="openProfilePage('visitors')"><span class="menu-ico"><i class="fas fa-user-clock"></i></span><span data-ar="سجل الزائرين" data-en="Visitor history">سجل الزائرين</span><i class="fas fa-chevron-left menu-arrow"></i></button>
+          <button class="profile-menu-item" onclick="openProfilePage('support')"><span class="menu-ico"><i class="fas fa-headset"></i></span><span data-ar="خدمة العملاء" data-en="Customer support">خدمة العملاء</span><i class="fas fa-chevron-left menu-arrow"></i></button>
+          <button class="profile-menu-item" onclick="openProfilePage('contributors')"><span class="menu-ico"><i class="fas fa-hands-helping"></i></span><span data-ar="المساهمون" data-en="Contributors">المساهمون</span><i class="fas fa-chevron-left menu-arrow"></i></button>
+          <button id="adminNavBtn" class="profile-menu-item" onclick="showAdminPanel()" style="display:none"><span class="menu-ico"><i class="fas fa-toolbox"></i></span><span data-ar="لوحة التحكم" data-en="Admin panel">لوحة التحكم</span><i class="fas fa-chevron-left menu-arrow"></i></button>
+          <button class="profile-menu-item logout-action" onclick="logoutWeGuys()"><span class="menu-ico"><i class="fas fa-sign-out-alt"></i></span><span data-ar="تسجيل الخروج" data-en="Log out">تسجيل الخروج</span><i class="fas fa-chevron-left menu-arrow"></i></button>
+        </div>
+      </div>
     </div>
+    <div id="screenProfileSettings" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('profile')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="الإعدادات" data-en="Settings">الإعدادات</h2><div class="setup-card"><div class="profile-option"><span data-ar="اللغة" data-en="Language">اللغة</span><button onclick="openProfilePage('language')" data-ar="تغيير اللغة" data-en="Change language">تغيير اللغة</button></div><div class="profile-option"><span data-ar="حالة الحساب" data-en="Account status">حالة الحساب</span><span data-ar="نشط" data-en="Active">نشط</span></div></div></div></div>
+    <div id="screenProfileLanguage" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('profile')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="اختيار اللغة" data-en="Choose language">اختيار اللغة</h2><div class="setup-card"><div class="profile-option"><span>🇪🇬 العربية</span><button onclick="setAppLanguage('ar')">اختيار</button></div><div class="profile-option"><span>🇬🇧 English</span><button onclick="setAppLanguage('en')">Select</button></div></div></div></div>
+    <div id="screenProfileVisitors" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('profile')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="سجل الزائرين" data-en="Visitor history">سجل الزائرين</h2><div class="setup-card"><p data-ar="سيظهر هنا سجل الزيارات المرتبط بحسابك عند تفعيل نظام الملفات الشخصية." data-en="Your account visit history will appear here when profiles are enabled.">سيظهر هنا سجل الزيارات المرتبط بحسابك عند تفعيل نظام الملفات الشخصية.</p></div></div></div>
+    <div id="screenProfileSupport" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('profile')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="خدمة العملاء" data-en="Customer support">خدمة العملاء</h2><div class="setup-card"><p data-ar="تواصل مع فريق We Guys للمساعدة." data-en="Contact the We Guys team for help.">تواصل مع فريق We Guys للمساعدة.</p><p data-ar="سيتم ربط وسيلة التواصل بفريق الدعم لاحقًا." data-en="A contact channel for the support team will be added later.">سيتم ربط وسيلة التواصل بفريق الدعم لاحقًا.</p></div></div></div>
+    <div id="screenProfileContributors" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('profile')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="المساهمون" data-en="Contributors">المساهمون</h2><div class="setup-card"><p data-ar="شكرًا لكل من يساهم في تطوير مجتمع We Guys. سيتم عرض أسماء المساهمين هنا." data-en="Thanks to everyone helping build the We Guys community. Contributor names will appear here.">شكرًا لكل من يساهم في تطوير مجتمع We Guys. سيتم عرض أسماء المساهمين هنا.</p></div></div></div>
     <div id="screenDiscover" class="screen">
         <div class="nav-placeholder"><div class="nav-big-icon"><i class="far fa-compass"></i></div><h2>الاكتشاف</h2><p>اكتشف الألعاب والمحتوى الجديد</p></div>
     </div>
@@ -552,6 +577,27 @@
     </div>
 
     <script>
+        function openProfilePage(page) {
+            const ids={settings:'screenProfileSettings',language:'screenProfileLanguage',visitors:'screenProfileVisitors',support:'screenProfileSupport',contributors:'screenProfileContributors'};
+            if(ids[page]) showScreen(ids[page]);
+        }
+        async function logoutWeGuys(){
+            if(!confirm(document.documentElement.lang==='en'?'Log out of We Guys?':'تسجيل الخروج من We Guys؟')) return;
+            try { await window.weGuysAuth.signOut(); } catch(e){ alert((document.documentElement.lang==='en'?'Could not log out: ':'تعذر تسجيل الخروج: ')+(e.message||e)); }
+        }
+        function setAppLanguage(lang){
+            const isEnglish=lang==='en';
+            document.documentElement.lang=isEnglish?'en':'ar';
+            document.documentElement.dir=isEnglish?'ltr':'rtl';
+            document.body.dir=isEnglish?'ltr':'rtl';
+            document.querySelectorAll('[data-ar][data-en]').forEach(el=>{el.textContent=isEnglish?el.dataset.en:el.dataset.ar;});
+            const navLabels={profile:['أنا','Me'],discover:['الاكتشاف','Discover'],messages:['الرسائل','Messages'],rooms:['الغرف الصوتية','Voice rooms'],home:['الرئيسية','Home']};
+            document.querySelectorAll('#mainBottomNav [data-nav]').forEach(btn=>{const pair=navLabels[btn.dataset.nav];if(pair)btn.querySelector('span').textContent=pair[isEnglish?1:0];});
+            try{localStorage.setItem('weguys-language',lang);}catch(e){}
+            navigateMain('profile');
+        }
+        function loadAppLanguage(){let lang='ar';try{lang=localStorage.getItem('weguys-language')||'ar';}catch(e){} if(lang==='en')setAppLanguage('en');}
+
         function navigateMain(section) {
             const map = {home:'screenHome', profile:'screenProfile', discover:'screenDiscover', messages:'screenMessages', rooms:'screenRooms'};
             if (!map[section]) return;
@@ -1620,6 +1666,7 @@
             updatePlayerInputs();
             updateKTPlayerInputs();
             loadGameLibrary();
+            loadAppLanguage();
         });
     </script>
 </body>
