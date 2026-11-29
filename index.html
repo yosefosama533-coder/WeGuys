@@ -24,22 +24,19 @@
         }
         body { font-family: 'Cairo', sans-serif; background: var(--bg-gradient); min-height: 100vh; color: var(--text-dark); overflow-x: hidden; padding-bottom: 105px; }
 
-        .app-header { 
-            background: #FFFFFF; 
-            padding: 15px 20px; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            box-shadow: var(--shadow-soft); 
-            position: sticky; 
-            top: 0; 
-            z-index: 100; 
-            border-bottom: 1px solid var(--card-border);
-        }
-        .logo-section { display: flex; align-items: center; gap: 10px; }
-        .logo-icon { font-size: 2rem; background: linear-gradient(135deg, var(--primary), var(--primary-light), var(--primary-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: bounce 2s infinite; }
-        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-        .logo-text { font-size: 1.6rem; font-weight: 900; letter-spacing: 1px; background: linear-gradient(135deg, var(--primary), var(--primary-light), var(--primary-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .app-header { background:rgba(255,255,255,.96); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-shadow:var(--shadow-soft); position:sticky; top:0; z-index:100; border-bottom:1px solid var(--card-border); min-height:76px; backdrop-filter:blur(14px); }
+        .header-user-actions { display:flex; align-items:center; gap:10px; min-width:0; }
+        .header-profile { width:52px; height:52px; border:2px solid rgba(201,168,76,.55); border-radius:50%; padding:2px; background:#fff; overflow:hidden; cursor:pointer; flex:0 0 auto; box-shadow:0 3px 12px rgba(201,168,76,.18); }
+        .header-profile img { width:100%; height:100%; display:block; object-fit:cover; border-radius:50%; }
+        .header-profile-fallback { width:100%; height:100%; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; background:linear-gradient(145deg,#26324c,#9b7a3e); font-size:21px; }
+        .header-wallet { display:flex; align-items:center; gap:8px; min-height:46px; padding:5px 12px; border:1px solid rgba(201,168,76,.28); border-radius:25px; background:linear-gradient(135deg,#fff,#fff9e9); color:var(--text-dark); font:900 17px 'Cairo',sans-serif; box-shadow:0 3px 12px rgba(201,168,76,.12); white-space:nowrap; }
+        .header-wallet-icon { width:31px; height:31px; border-radius:50%; display:grid; place-items:center; color:#fff; background:linear-gradient(145deg,#f4cf70,#b78325); box-shadow:inset 0 1px 3px rgba(255,255,255,.7),0 2px 5px rgba(120,80,10,.2); font-size:15px; }
+        .logo-section { display:flex; align-items:center; gap:7px; min-width:0; direction:ltr; }
+        .logo-mark { width:38px; height:38px; display:grid; place-items:center; position:relative; color:#c9a84c; font-size:25px; }
+        .logo-mark:before { content:''; position:absolute; inset:2px; border:1px solid rgba(201,168,76,.32); border-radius:13px; transform:rotate(45deg); background:linear-gradient(145deg,rgba(201,168,76,.12),rgba(232,213,163,.04)); }
+        .logo-mark i { position:relative; filter:drop-shadow(0 2px 3px rgba(201,168,76,.25)); }
+        .logo-text { font-size:1.18rem; font-weight:900; letter-spacing:.2px; background:linear-gradient(135deg,#a77b27,#dfc477,#8d6825); -webkit-background-clip:text; -webkit-text-fill-color:transparent; white-space:nowrap; }
+        @media(max-width:380px){.app-header{padding:9px 10px;gap:6px}.header-user-actions{gap:7px}.header-profile{width:46px;height:46px}.header-wallet{padding:4px 9px;gap:6px;font-size:15px}.logo-mark{width:32px;height:32px;font-size:21px}.logo-text{font-size:1.03rem}}
 
         .screen { display: none; animation: fadeIn 0.4s ease; padding: 20px; max-width: 600px; margin: 0 auto; }
         .screen.active { display: block; }
@@ -283,8 +280,18 @@
     </section>
 
     <header class="app-header">
-        <div class="logo-section">
-            <span class="logo-icon">😊</span>
+        <div class="header-user-actions">
+            <button class="header-profile" type="button" onclick="navigateMain('profile')" aria-label="البروفايل">
+                <img id="headerUserPhoto" alt="صورة البروفايل" style="display:none">
+                <span id="headerUserFallback" class="header-profile-fallback"><i class="fas fa-user"></i></span>
+            </button>
+            <div class="header-wallet" aria-label="رصيد العملات">
+                <span id="headerCoinBalance">0</span>
+                <span class="header-wallet-icon"><i class="fas fa-coins"></i></span>
+            </div>
+        </div>
+        <div class="logo-section" aria-label="We Guys">
+            <span class="logo-mark"><i class="fas fa-gamepad"></i></span>
             <span class="logo-text">We Guys</span>
         </div>
     </header>
@@ -617,10 +624,6 @@
         };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         window.weGuysAuth = firebase.auth();
-        // Use first-party local persistence so Safari can retain the signed-in session.
-        // Configure it once at startup; keep Google sign-in as a popup (not redirect).
-        window.weGuysAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-            .catch(error => console.warn('Auth persistence setup:', error));
         window.weGuysDb = firebase.firestore();
         window.WE_GUYS_OWNER_UID = "V26t3Cwa1LWyEllYK1zx9vUbqx32";
     </script>
@@ -1630,21 +1633,8 @@
 
         // ===== FIREBASE AUTH + LIVE GAME SYNC =====
         async function signInWithGoogle() {
-            const box = document.getElementById('loginError');
-            if (box) box.textContent = '';
-            try {
-                const provider = new firebase.auth.GoogleAuthProvider();
-                provider.setCustomParameters({ prompt: 'select_account' });
-                // Popup avoids the redirect state/sessionStorage failure seen in Safari.
-                await window.weGuysAuth.signInWithPopup(provider);
-            } catch (e) {
-                console.error('We Guys Google sign-in:', e);
-                let message = e.message || String(e);
-                if (e.code === 'auth/popup-blocked') message = 'Safari منع نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مرة أخرى.';
-                else if (e.code === 'auth/unauthorized-domain') message = 'رابط الموقع غير مضاف إلى Authorized domains في Firebase Authentication.';
-                else if (e.code === 'auth/operation-not-allowed') message = 'فعّل مزوّد Google من Firebase Authentication ثم حاول مرة أخرى.';
-                if (box) box.textContent = 'تعذر تسجيل الدخول بجوجل: ' + message;
-            }
+            try { const provider = new firebase.auth.GoogleAuthProvider(); await window.weGuysAuth.signInWithPopup(provider); }
+            catch (e) { const box=document.getElementById('loginError'); if(box) box.textContent='تعذر تسجيل الدخول بجوجل: '+(e.message || e); }
         }
         async function signInAsGuest() {
             try { await window.weGuysAuth.signInAnonymously(); }
@@ -1659,7 +1649,19 @@
                 persistGameLibrary(); renderGameLibrary();
             }, error => console.warn('Games sync:', error));
         }
+        function updateWeGuysHeader(user){
+            const photo=document.getElementById('headerUserPhoto');
+            const fallback=document.getElementById('headerUserFallback');
+            const balance=document.getElementById('headerCoinBalance');
+            const photoUrl=user && user.photoURL ? user.photoURL : '';
+            if(photo && fallback){
+                if(photoUrl){photo.src=photoUrl;photo.style.display='block';fallback.style.display='none';}
+                else{photo.removeAttribute('src');photo.style.display='none';fallback.style.display='flex';}
+            }
+            if(balance){let coins=0;try{coins=Number(localStorage.getItem('weguys-coins')||0)||0;}catch(e){}balance.textContent=coins.toLocaleString(document.documentElement.lang==='en'?'en-US':'ar-EG');}
+        }
         window.weGuysAuth.onAuthStateChanged(async user => {
+            updateWeGuysHeader(user);
             const adminBtn=document.getElementById('adminNavBtn');
             const mainNav=document.getElementById('mainBottomNav');
             const status=document.getElementById('authStatus');
