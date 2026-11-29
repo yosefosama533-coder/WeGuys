@@ -383,6 +383,28 @@ body:not(.home-active) .app-header { display:none !important; }
         .hg-mode-card small{font-size:12px;color:#857b94}
         @media(min-width:520px){.hg-mode-choice{grid-template-columns:1fr 1fr}}
 
+    
+        .hg-home-screen{background:radial-gradient(ellipse at 50% 15%,#4d168d 0,#17072f 55%,#09051a 100%);color:#fff!important;padding:15px!important;border-radius:22px;overflow:hidden;min-height:calc(100vh - 120px)}
+        .hg-hero-banner{border:2px solid #a44dff;border-radius:30px;padding:12px 14px;text-align:center;font-weight:900;font-size:14px;background:linear-gradient(90deg,#35106e,#17052f);box-shadow:0 0 18px #a43cff88}
+        .hg-hero-art{height:235px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:radial-gradient(ellipse,#6021ad66,transparent 65%)}
+        .hg-detective{font-size:112px;filter:drop-shadow(0 8px 12px #000);margin-top:8px}
+        .hg-main-title{font-size:clamp(34px,9vw,54px);font-weight:1000;letter-spacing:-2px;text-shadow:0 4px 0 #4a123d,0 0 14px #ffb21e; background:linear-gradient(180deg,#fff7d5,#ffb51f);-webkit-background-clip:text;background-clip:text;color:transparent;border:3px solid #ffb72c;border-radius:22px;padding:3px 22px;box-shadow:0 0 16px #ff9c1a}
+        .hg-main-title em{font-style:normal;color:#fff}
+        .hg-gold-cta{width:100%;border:3px solid #fff0a5;border-radius:30px;padding:16px 12px;background:linear-gradient(180deg,#fff36a,#ff9e00 55%,#e66b00);color:#45133e;font-size:30px;font-weight:1000;text-shadow:0 2px #fff;box-shadow:0 0 0 3px #b95b00,0 7px 18px #0008;cursor:pointer}
+        .hg-gold-cta span{margin-right:12px}
+        .hg-two-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+        .hg-two-actions button,.hg-wide-action{border:2px solid #e0a3ff;border-radius:24px;background:linear-gradient(180deg,#7022d7,#30076d);color:#fff;padding:13px 8px;font-size:18px;font-weight:900;box-shadow:0 0 12px #a43cff99;cursor:pointer}
+        .hg-wide-action{width:78%;display:block;margin:0 auto;font-size:24px;padding:14px;position:relative}
+        .hg-wide-action b{position:absolute;left:18px;font-size:30px;top:4px}
+        .hg-bottom-actions{display:flex;align-items:center;justify-content:space-between;margin-top:28px;gap:8px}
+        .hg-bottom-actions button{width:48%;border:2px solid #ffb72c;border-radius:22px;background:#21094b;color:#fff;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+        .hg-bottom-actions button span{font-size:35px}.hg-bottom-actions small{font-size:11px;color:#e6d5ff}
+        .hg-clue-art{font-size:38px;opacity:.9}
+        .hg-rules-list{padding-right:22px;line-height:2.1;color:var(--text-color,#333)}
+        .hg-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}
+        .hg-stats-grid div{background:linear-gradient(145deg,#3c126e,#19052f);border:1px solid #b76aff;border-radius:16px;padding:18px 6px;text-align:center;color:white}
+        .hg-stats-grid strong{display:block;font-size:30px;color:#ffd45b}.hg-stats-grid small{font-size:12px}
+
     </style>
 </head>
 <body class="home-active">
@@ -492,32 +514,81 @@ body:not(.home-active) .app-header { display:none !important; }
     </div>
 
     
-    <!-- اختيار طريقة لعب اللهو الخفي -->
-    <div id="screenSetup" class="screen">
-        <button class="back-btn" onclick="showScreen('screenHome')">← رجوع</button>
-        <h2 class="section-title">🕵️ اللهو الخفي</h2>
-        <div class="hg-mode-choice">
-            <button class="hg-mode-card" onclick="hgOpenOnlineHub()">
-                <span class="hg-mode-icon">🌐</span>
-                <strong>لعب أونلاين</strong>
-                <small>غرف مع لاعبين آخرين</small>
-            </button>
-            <button class="hg-mode-card" onclick="hgStartLocalMode()">
-                <span class="hg-mode-icon">🎮</span>
-                <strong>على نفس الجهاز</strong>
-                <small>العبوا مع بعض على جهاز واحد</small>
-            </button>
-        </div>
+
+    <div id="screenSetup" class="screen hg-home-screen">
+      <div class="hg-hero-banner">✨ تحدّى ذكاءك واكشف الأسرار في لعبة اللهو الخفي! <span>🕵️</span></div>
+      <div class="hg-hero-art">
+        <div class="hg-detective">🕵️‍♂️</div>
+        <div class="hg-main-title">اللهو <em>الخفي</em></div>
+      </div>
+      <button class="hg-gold-cta" onclick="hgJoinRandom()">ابدأ التحدي <span>◎</span></button>
+      <div class="hg-two-actions">
+        <button onclick="hgOpenStats()">🏆 سجل النقاط</button>
+        <button onclick="showScreen('screenHiddenRules')">📖 قواعد اللعبة</button>
+      </div>
+      <button class="hg-wide-action" onclick="hgOpenCreateRoom()">إنشاء غرفة <span>⌂＋</span><b>›</b></button>
+      <div class="hg-bottom-actions">
+        <button onclick="hgStartLocalMode()"><span>🕵️</span><strong>على نفس الجهاز</strong><small>العب مع الموجودين بجانبك</small></button>
+        <div class="hg-clue-art">🔎　📩</div>
+      </div>
     </div>
 
-    <!-- واجهة الأونلاين المستقلة داخل لعبة اللهو الخفي -->
+    <div id="screenHiddenCreate" class="screen">
+      <button class="back-btn" onclick="showScreen('screenSetup')">← رجوع</button>
+      <div class="hg-panel">
+        <h2 class="section-title">إنشاء غرفة جديدة</h2>
+        <label>عدد المقاعد</label>
+        <select id="hgCreateSeatCount" class="hg-field">
+          <option value="6">6 مقاعد</option><option value="8">8 مقاعد</option>
+        </select>
+        <label>نوع الغرفة</label>
+        <select id="hgCreatePrivacy" class="hg-field" onchange="document.getElementById('hgCreatePasswordWrap').style.display=this.value==='private'?'block':'none'">
+          <option value="public">غرفة عامة</option><option value="private">غرفة خاصة بكلمة مرور</option>
+        </select>
+        <div id="hgCreatePasswordWrap" style="display:none">
+          <label>كلمة مرور من 4 أرقام</label>
+          <input id="hgCreatePassword" class="hg-field" maxlength="4" inputmode="numeric" placeholder="••••">
+        </div>
+        <button class="hg-action" style="width:100%" onclick="hgCreateRoomConfirmed()">إنشاء الغرفة والدخول</button>
+      </div>
+    </div>
+
+    <div id="screenHiddenRules" class="screen">
+      <button class="back-btn" onclick="showScreen('screenSetup')">← رجوع</button>
+      <div class="hg-panel">
+        <h2 class="section-title">📖 قواعد لعبة اللهو الخفي</h2>
+        <ol class="hg-rules-list">
+          <li>تبدأ الجولة عند وجود 4 لاعبين على الأقل، ويمكن اللعب من 4 إلى 8 لاعبين.</li>
+          <li>يتم توزيع الأدوار سرًا: لاعب أو أكثر بدور اللهو الخفي، والباقون يعرفون الكلمة السرية.</li>
+          <li>يتبادل اللاعبون التلميحات والنقاش دون كشف الكلمة مباشرة.</li>
+          <li>يحاول اللاعبون اكتشاف اللهو الخفي عن طريق التصويت.</li>
+          <li>إذا اكتشف اللاعبون اللهو الخفي يفوز الفريق العادي، وإذا نجح في التخفي أو التخمين يفوز اللهو الخفي.</li>
+          <li>احترم دور كل لاعب ولا تكشف بطاقتك للآخرين.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div id="screenHiddenStats" class="screen">
+      <button class="back-btn" onclick="showScreen('screenSetup')">← رجوع</button>
+      <div class="hg-panel">
+        <h2 class="section-title">🏆 سجل النقاط</h2>
+        <div class="hg-stats-grid">
+          <div><strong id="hgStatWins">0</strong><small>مرات الفوز</small></div>
+          <div><strong id="hgStatLosses">0</strong><small>مرات الخسارة</small></div>
+          <div><strong id="hgStatGames">0</strong><small>عدد الألعاب</small></div>
+        </div>
+        <p class="hg-note">السجل محفوظ على هذا الجهاز والحساب المستخدم.</p>
+      </div>
+    </div>
+
+        <!-- واجهة الأونلاين المستقلة داخل لعبة اللهو الخفي -->
     <div id="screenHiddenOnline" class="screen">
         <button class="back-btn" onclick="showScreen('screenSetup')">← رجوع</button>
-        <h2 class="section-title">🌐 اللهو الخفي — لعب أونلاين</h2>
+        <h2 class="section-title">🌐 دخول غرفة أونلاين</h2>
         <div class="hg-panel">
             <h3 style="margin:0 0 12px">اختار طريقة دخولك</h3>
             <div class="hg-inline">
-                <button class="hg-action" onclick="hgCreateRoom()">إنشاء غرفة</button>
+                <button class="hg-action" onclick="hgOpenCreateRoom()">إنشاء غرفة</button>
                 <button class="hg-action secondary" onclick="hgJoinRandom()">دخول عشوائي</button>
             </div>
             <label for="hgRoomId">الدخول بكود الغرفة</label>
@@ -780,12 +851,21 @@ body:not(.home-active) .app-header { display:none !important; }
         function hgShowRoomOptions(){hgOpenOnlineHub();}
         function hgOpenOnlineHub(){showScreen('screenHiddenOnline');}
         function hgStartLocalMode(){showScreen('screenHiddenLocalSetup');updatePlayerInputs();const n=document.getElementById('playerNamesContainer');if(n)n.scrollIntoView({behavior:'smooth',block:'center'});}
+        function hgOpenCreateRoom(){showScreen('screenHiddenCreate');}
+        async function hgCreateRoomConfirmed(){
+            const privacy=document.getElementById('hgCreatePrivacy').value;
+            const password=(document.getElementById('hgCreatePassword').value||'').trim();
+            if(privacy==='private'&&!/^\d{4}$/.test(password)){alert('اكتب كلمة مرور من 4 أرقام');return;}
+            hgRoom.createSeats=Number(document.getElementById('hgCreateSeatCount').value);
+            hgRoom.createPassword=privacy==='private'?password:'';
+            await hgCreateRoom();
+        }
         async function hgCreateRoom(){
             try{
                 const me=hgCurrentUser();let id,ref,created=false;
                 for(let i=0;i<10&&!created;i++){
                     id=String(Math.floor(100000+Math.random()*900000));ref=hgRoomRef(id);
-                    await window.weGuysDb.runTransaction(async tx=>{const old=await tx.get(ref);if(old.exists)return;tx.set(ref,{roomId:id,ownerId:me.uid,seats:6,players:[{uid:me.uid,name:me.name,photo:me.photo,mic:false}],password:'',isPrivate:false,status:'waiting',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});created=true;});
+                    await window.weGuysDb.runTransaction(async tx=>{const old=await tx.get(ref);if(old.exists)return;tx.set(ref,{roomId:id,ownerId:me.uid,seats:hgRoom.createSeats||6,players:[{uid:me.uid,name:me.name,photo:me.photo,mic:false}],password:hgRoom.createPassword||'',isPrivate:!!hgRoom.createPassword,status:'waiting',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});created=true;});
                 }
                 if(!created)throw new Error('تعذر إنشاء رقم غرفة فريد');
                 hgRoom.active=true;hgRoom.roomId=id;hgRoom.ref=ref;hgRoom.owner=true;hgWatchRoom(id);showScreen('screenHiddenRoom');
@@ -1621,6 +1701,7 @@ body:not(.home-active) .app-header { display:none !important; }
 
         // ===== FINAL RESULT =====
         function showFinalResult(normalWin) {
+            hgRecordLocalResult(normalWin);
             document.getElementById('playPhase7').classList.add('active');
             document.getElementById('finalIcon').textContent = normalWin ? '🏆' : '🕵️';
             document.getElementById('finalText').textContent = normalWin ? 'اللاعبين فازوا!' : 'اللهو الخفي فاز!';
@@ -2140,6 +2221,17 @@ body:not(.home-active) .app-header { display:none !important; }
             loadGameLibrary();
             loadAppLanguage();
         });
-    </script>
+    
+        function hgStatsKey(){return 'hg-stats-'+(window.weGuysAuth?.currentUser?.uid||'guest');}
+        function hgReadStats(){try{return JSON.parse(localStorage.getItem(hgStatsKey())||'{"wins":0,"losses":0,"games":0}')}catch(e){return {wins:0,losses:0,games:0};}}
+        function hgOpenStats(){const d=hgReadStats();document.getElementById('hgStatWins').textContent=d.wins||0;document.getElementById('hgStatLosses').textContent=d.losses||0;document.getElementById('hgStatGames').textContent=d.games||0;showScreen('screenHiddenStats');}
+        function hgRecordLocalResult(normalWin){
+            const d=hgReadStats(), firstPlayerIsHidden=(gameState.hiddenIndices||[]).includes(0);
+            const playerWon=firstPlayerIsHidden?!normalWin:normalWin;
+            d.games=(d.games||0)+1;if(playerWon)d.wins=(d.wins||0)+1;else d.losses=(d.losses||0)+1;
+            try{localStorage.setItem(hgStatsKey(),JSON.stringify(d));}catch(e){}
+        }
+
+</script>
 </body>
 </html>
