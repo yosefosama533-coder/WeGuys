@@ -6,6 +6,7 @@
     <title>We Guys - الألعاب</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         :root { 
@@ -319,16 +320,27 @@ body:not(.home-active) .app-header { display:none !important; }
         .profile-stat.zodiac-mark{background:#f1edff;color:#7853c8}
         .profile-photo-small{cursor:pointer}
         .profile-countdown{display:block;font-size:11px;color:#9ba1b5;font-weight:600;margin-top:3px}
-        .profile-crop-modal{position:fixed;inset:0;z-index:12000;background:rgba(12,18,32,.88);display:none;align-items:center;justify-content:center;padding:20px}
+        .profile-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:112px;direction:rtl;flex-wrap:nowrap;margin:2px 0 4px;min-width:0}
+        .profile-stats-right{display:flex;align-items:center;gap:6px;direction:rtl;min-width:0}
+        .profile-stat.gender-mark,.profile-stat.zodiac-mark{font-size:16px;padding:3px 6px;border-radius:7px;box-shadow:none;min-width:0}
+        .profile-stat.gender-mark.male{background:#e6f2ff;color:#2384e8}
+        .profile-stat.gender-mark.female{background:#fff0f5;color:#e84b91}
+        .profile-stat.gender-mark:empty,.profile-stat.zodiac-mark:empty{display:none}
+        .profile-stat.zodiac-mark{background:#f1edff;color:#7853c8}
+        .profile-stat.charisma{flex:0 0 auto}
+        @media(max-width:420px){.profile-stats{padding-right:98px;gap:5px}.profile-stats-right{gap:4px}.profile-stat{font-size:13px;padding:3px 6px}.profile-stat.gender-mark,.profile-stat.zodiac-mark{font-size:15px;padding:3px 5px}.profile-stat.charisma{font-size:12px;padding:3px 6px}}
+        .profile-crop-modal{position:fixed;inset:0;z-index:12000;background:rgba(12,18,32,.82);display:none;align-items:center;justify-content:center;padding:18px}
         .profile-crop-modal.open{display:flex}
-        .profile-crop-card{width:min(100%,430px);background:#fff;border-radius:24px;padding:18px;color:#20223a}
-        .profile-crop-stage{width:min(78vw,320px);height:min(78vw,320px);max-height:42vh;margin:12px auto;overflow:hidden;border-radius:50%;background:#161b28;touch-action:none;position:relative}
-        .profile-crop-stage img{position:absolute;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
-        .profile-crop-controls{display:flex;align-items:center;gap:12px;margin:14px 0}
-        .profile-crop-controls input{width:100%}
-        .profile-crop-actions{display:flex;gap:10px;justify-content:flex-end}
-        .profile-crop-actions button{border:0;border-radius:12px;padding:10px 18px;font:700 14px 'Cairo';background:#eee;color:#333}
+        .profile-crop-card{width:min(100%,440px);background:#fff;border-radius:20px;padding:18px;color:#20223a;box-shadow:0 20px 70px #0005}
+        .profile-crop-stage{width:100%;height:min(68vh,430px);margin:14px auto;overflow:hidden;background:#171b25;border-radius:12px;position:relative}
+        .profile-crop-stage img{display:block;max-width:100%;max-height:100%}
+        .profile-crop-stage .cropper-container{direction:ltr}
+        .crop-help{text-align:center;color:#858b9a;font-size:13px;margin-top:-7px}
+        .profile-crop-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+        .profile-crop-actions button{border:0;border-radius:12px;padding:11px 18px;font:700 14px 'Cairo';background:#eee;color:#333}
         .profile-crop-actions .save{background:#c9a84c;color:white}
+        .profile-copy-toast{position:fixed;z-index:13000;left:50%;bottom:calc(105px + env(safe-area-inset-bottom));transform:translate(-50%,12px);padding:7px 16px;border-radius:20px;background:rgba(255,255,255,.78);backdrop-filter:blur(12px);color:#34394a;font:700 13px 'Cairo',sans-serif;box-shadow:0 4px 18px #0001;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+        .profile-copy-toast.show{opacity:1;transform:translate(-50%,0)}
         .profile-account-id{cursor:pointer}
 
 </style>
@@ -631,7 +643,7 @@ body:not(.home-active) .app-header { display:none !important; }
           <div class="profile-showcase-top">
             <button class="profile-gear" type="button" aria-label="إعدادات البروفايل" onclick="openProfileEdit()"><i class="fas fa-cog"></i></button>
             <img id="profileAvatarArt" class="profile-avatar-art" alt="الأفاتار الخاص بك">
-            <div class="profile-identity"><h2 id="profileDisplayName">مستخدم We Guys</h2><div class="profile-country" id="profileCountry">🇪🇬 مصر</div><div class="profile-stats"><span class="profile-stat level"><i class="fas fa-star"></i><span id="profileLevel">Lv. 1</span></span><span class="profile-stat gender-mark" id="profileGenderTag" aria-label="الجنس"></span><span class="profile-stat zodiac-mark" id="profileZodiacTag"></span><span class="profile-stat charisma"><i class="fas fa-gem"></i><span id="profileCharisma">0 كاريزما</span></span></div><div class="profile-account-id" onclick="copyProfileId()" role="button" tabindex="0" aria-label="نسخ رقم المستخدم"><i class="far fa-copy"></i><span>ID: <b id="profileAccountId">00000000</b></span></div></div>
+            <div class="profile-identity"><h2 id="profileDisplayName">مستخدم We Guys</h2><div class="profile-country" id="profileCountry">🇪🇬 مصر</div><div class="profile-stats"><div class="profile-stats-right"><span class="profile-stat level"><i class="fas fa-star"></i><span id="profileLevel">Lv. 1</span></span><span class="profile-stat gender-mark" id="profileGenderTag" aria-label="الجنس"></span><span class="profile-stat zodiac-mark" id="profileZodiacTag"></span></div><span class="profile-stat charisma"><i class="fas fa-gem"></i><span id="profileCharisma">0 كاريزما</span></span></div><div class="profile-account-id" onclick="copyProfileId()" role="button" tabindex="0" aria-label="نسخ رقم المستخدم"><i class="far fa-copy"></i><span>ID: <b id="profileAccountId">00000000</b></span></div></div>
             <img id="profilePhotoSmall" class="profile-photo-small" alt="صورتك الشخصية" style="display:none" onclick="openProfilePhotoPreview()">
           </div>
           <div class="profile-avatar-note">أفاتارك الخاص في We Guys · تخصيص الشكل هنضيفه في مكان مستقل</div>
@@ -656,9 +668,10 @@ body:not(.home-active) .app-header { display:none !important; }
     </div>
     <div id="profileFieldModal" class="profile-field-modal" onclick="if(event.target===this)closeProfileFieldModal()"><div class="profile-field-card"><h3 id="profileFieldTitle">تعديل</h3><div id="profileFieldControl"></div><div class="profile-field-actions"><button type="button" onclick="closeProfileFieldModal()">إلغاء</button><button class="save" type="button" onclick="saveProfileField()">حفظ</button></div></div></div>
     <div id="profilePhotoPreviewModal" class="profile-field-modal" onclick="if(event.target===this)closeProfilePhotoPreview()"><div class="profile-field-card" style="text-align:center"><img id="profilePhotoPreviewImage" alt="صورة البروفايل" style="width:min(75vw,320px);height:min(75vw,320px);object-fit:cover;border-radius:50%;margin:auto"><div class="profile-field-actions"><button type="button" onclick="closeProfilePhotoPreview()">إغلاق</button></div></div></div>
-    <div id="profileCropModal" class="profile-crop-modal"><div class="profile-crop-card"><h3 style="text-align:center">قص صورة البروفايل</h3><div id="profileCropStage" class="profile-crop-stage"><img id="profileCropImage" alt="معاينة القص"></div><div class="profile-crop-controls"><span>تكبير</span><input id="profileCropZoom" type="range" min="1" max="3" step=".01" value="1"></div><div class="profile-crop-actions"><button type="button" onclick="cancelProfileCrop()">إلغاء</button><button type="button" class="save" onclick="applyProfileCrop()">استخدام الصورة</button></div></div></div>
+    <div id="profileCropModal" class="profile-crop-modal"><div class="profile-crop-card"><h3 style="text-align:center">قص صورة البروفايل</h3><p class="crop-help">حرّك الصورة وحدد الجزء المناسب، واسحب الزوايا لتغيير إطار القص</p><div id="profileCropStage" class="profile-crop-stage"><img id="profileCropImage" alt="معاينة القص"></div><div class="profile-crop-actions"><button type="button" onclick="cancelProfileCrop()">إلغاء</button><button type="button" class="save" onclick="applyProfileCrop()">استخدام الصورة</button></div></div></div><div id="profileCopyToast" class="profile-copy-toast" role="status">تم النسخ</div>
     <div id="profileQrModal" class="profile-field-modal" onclick="if(event.target===this)closePersonalQr()"><div class="profile-field-card profile-qr-view"><h3>رمز QR الشخصي</h3><div id="personalQrCanvas"></div><div id="personalQrId" style="color:#9299aa"></div><div class="profile-field-actions"><button type="button" onclick="closePersonalQr()">إغلاق</button><button class="save" type="button" onclick="copyProfileId()">نسخ ID</button></div></div></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
     <div id="screenMe" class="screen">
       <div class="profile-menu">
         <div class="profile-hero"><i class="fas fa-user-circle"></i><h2 data-ar="أنا" data-en="Me">أنا</h2><p data-ar="إعدادات حسابك وخدماتك" data-en="Your account and services">إعدادات حسابك وخدماتك</p></div>
@@ -733,38 +746,23 @@ body:not(.home-active) .app-header { display:none !important; }
           renderWeGuysProfile(user);
         }
         function chooseProfilePhoto(){document.getElementById('profilePhotoPicker')?.click();}
-        let profileCropState={img:null,url:'',x:0,y:0,zoom:1,baseScale:1,drag:false,lastX:0,lastY:0};
+        let profileCropState={url:'',cropper:null};
         function openProfilePhotoPreview(){const src=currentProfileData.photoURL||window.weGuysAuth?.currentUser?.photoURL||'';if(!src)return;document.getElementById('profilePhotoPreviewImage').src=src;document.getElementById('profilePhotoPreviewModal').classList.add('open');}
         function closeProfilePhotoPreview(){document.getElementById('profilePhotoPreviewModal').classList.remove('open');}
         function handleProfilePhoto(event){
           const file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){alert('اختار صورة صحيحة');event.target.value='';return;}
-          const url=URL.createObjectURL(file),img=new Image();
-          img.onload=()=>{profileCropState={img,url,x:0,y:0,zoom:1,baseScale:1,drag:false,lastX:0,lastY:0};const stage=document.getElementById('profileCropStage'),el=document.getElementById('profileCropImage'),z=document.getElementById('profileCropZoom');profileCropState.baseScale=Math.max(stage.clientWidth/img.width,stage.clientHeight/img.height);z.value=1;renderProfileCrop();document.getElementById('profileCropModal').classList.add('open');};
-          img.onerror=()=>{URL.revokeObjectURL(url);alert('تعذر فتح الصورة');};img.src=url;event.target.value='';
+          const url=URL.createObjectURL(file),img=document.getElementById('profileCropImage');
+          if(profileCropState.cropper){profileCropState.cropper.destroy();profileCropState.cropper=null;}
+          if(profileCropState.url)URL.revokeObjectURL(profileCropState.url);
+          profileCropState.url=url;img.onload=()=>{document.getElementById('profileCropModal').classList.add('open');if(typeof Cropper==='function'){profileCropState.cropper=new Cropper(img,{aspectRatio:1,viewMode:1,dragMode:'move',autoCropArea:.88,restore:false,guides:true,center:true,highlight:false,background:false,rotatable:true,scalable:false,zoomable:true,zoomOnTouch:true,zoomOnWheel:true, cropBoxMovable:true,cropBoxResizable:true,minContainerWidth:260,minContainerHeight:280});}};img.onerror=()=>{URL.revokeObjectURL(url);alert('تعذر فتح الصورة');};img.src=url;event.target.value='';
         }
-        function renderProfileCrop(){
-          const st=document.getElementById('profileCropStage'),el=document.getElementById('profileCropImage'),q=profileCropState;
-          const w=q.img.width*q.baseScale*q.zoom,h=q.img.height*q.baseScale*q.zoom;
-          const minX=st.clientWidth-w,maxX=0,minY=st.clientHeight-h,maxY=0;
-          q.x=Math.min(maxX,Math.max(minX,q.x));q.y=Math.min(maxY,Math.max(minY,q.y));
-          el.style.width=w+'px';el.style.height=h+'px';el.style.left=q.x+'px';el.style.top=q.y+'px';el.src=q.url;
-        }
-        function cancelProfileCrop(){document.getElementById('profileCropModal').classList.remove('open');if(profileCropState.url)URL.revokeObjectURL(profileCropState.url);profileCropState.url='';}
+        function cancelProfileCrop(){document.getElementById('profileCropModal').classList.remove('open');if(profileCropState.cropper){profileCropState.cropper.destroy();profileCropState.cropper=null;}if(profileCropState.url){URL.revokeObjectURL(profileCropState.url);profileCropState.url='';}}
         async function applyProfileCrop(){
-          const q=profileCropState,st=document.getElementById('profileCropStage');if(!q.img)return;
-          const size=512,scale=size/st.clientWidth,c=document.createElement('canvas');c.width=size;c.height=size;
-          const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
-          ctx.drawImage(q.img,q.x*scale,q.y*scale,q.img.width*q.baseScale*q.zoom*scale,q.img.height*q.baseScale*q.zoom*scale);
-          currentProfileData.photoURL=c.toDataURL('image/jpeg',.88);cancelProfileCrop();await saveProfileData();
+          if(!profileCropState.cropper){alert('أداة قص الصور لم تفتح، حاول مرة أخرى بعد تحميل الصفحة');return;}
+          const canvas=profileCropState.cropper.getCroppedCanvas({width:512,height:512,imageSmoothingEnabled:true,imageSmoothingQuality:'high'});if(!canvas)return;
+          currentProfileData.photoURL=canvas.toDataURL('image/jpeg',.9);cancelProfileCrop();await saveProfileData();
         }
-        (function setupProfileCropInteractions(){
-          const stage=document.getElementById('profileCropStage'),zoom=document.getElementById('profileCropZoom');if(!stage||!zoom)return;
-          zoom.addEventListener('input',()=>{const old=profileCropState.zoom||1;const centerX=stage.clientWidth/2,centerY=stage.clientHeight/2;const ratio=Number(zoom.value)/old;profileCropState.x=centerX-(centerX-profileCropState.x)*ratio;profileCropState.y=centerY-(centerY-profileCropState.y)*ratio;profileCropState.zoom=Number(zoom.value);renderProfileCrop();});
-          stage.addEventListener('pointerdown',e=>{profileCropState.drag=true;profileCropState.lastX=e.clientX;profileCropState.lastY=e.clientY;stage.setPointerCapture(e.pointerId);});
-          stage.addEventListener('pointermove',e=>{if(!profileCropState.drag)return;profileCropState.x+=e.clientX-profileCropState.lastX;profileCropState.y+=e.clientY-profileCropState.lastY;profileCropState.lastX=e.clientX;profileCropState.lastY=e.clientY;renderProfileCrop();});
-          const stop=()=>profileCropState.drag=false;stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);
-        })();
-        function getZodiacSign(dateValue){
+                function getZodiacSign(dateValue){
           if(!dateValue)return null;const d=new Date(dateValue+'T12:00:00');if(Number.isNaN(d.getTime()))return null;const m=d.getMonth()+1,day=d.getDate();
           const signs=[['الجدي','♑',1,19],['الدلو','♒',2,18],['الحوت','♓',3,20],['الحمل','♈',4,19],['الثور','♉',5,20],['الجوزاء','♊',6,20],['السرطان','♋',7,22],['الأسد','♌',8,22],['العذراء','♍',9,22],['الميزان','♎',10,22],['العقرب','♏',11,21],['القوس','♐',12,21],['الجدي','♑',12,31]];
           let sign;if(m===12&&day>=22)sign=signs[12];else sign=signs.find(x=>(m<x[2])||(m===x[2]&&day<=x[3]));if(!sign)sign=signs[11];return {name:sign[0],symbol:sign[1]};
@@ -796,7 +794,9 @@ body:not(.home-active) .app-header { display:none !important; }
           if(window.QRCode)new QRCode(target,{text:payload,width:220,height:220,colorDark:'#20223a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});else target.textContent=payload;
           document.getElementById('personalQrId').textContent='ID: '+id;modal.classList.add('open');}
         function closePersonalQr(){document.getElementById('profileQrModal').classList.remove('open');}
-        function copyProfileId(){const id=currentProfileData.accountId||document.getElementById('profileAccountId')?.textContent||'';if(navigator.clipboard?.writeText)navigator.clipboard.writeText(id).then(()=>alert('تم نسخ ID')).catch(()=>alert(id));else alert(id);}
+        let profileCopyToastTimer=null;
+        function showProfileCopyToast(){const toast=document.getElementById('profileCopyToast');if(!toast)return;toast.classList.add('show');clearTimeout(profileCopyToastTimer);profileCopyToastTimer=setTimeout(()=>toast.classList.remove('show'),850);}
+        async function copyProfileId(){const id=currentProfileData.accountId||document.getElementById('profileAccountId')?.textContent?.replace(/^ID:\s*/,'')||'';try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(id);else{const t=document.createElement('textarea');t.value=id;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();document.execCommand('copy');t.remove();}showProfileCopyToast();}catch(e){showProfileCopyToast();}}
 
         function openProfileEdit(){
             updateProfileEditCountdowns();
