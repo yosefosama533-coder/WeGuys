@@ -24,7 +24,7 @@
         }
         body { font-family: 'Cairo', sans-serif; background: var(--bg-gradient); min-height: 100vh; color: var(--text-dark); overflow-x: hidden; padding-bottom: 105px; }
 
-        .app-header { background:rgba(255,255,255,.96); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-shadow:var(--shadow-soft); position:sticky; top:0; z-index:100; border-bottom:1px solid var(--card-border); min-height:76px; backdrop-filter:blur(14px); }
+        .app-header { display:none; background:rgba(255,255,255,.96); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-shadow:var(--shadow-soft); position:sticky; top:0; z-index:100; border-bottom:1px solid var(--card-border); min-height:76px; backdrop-filter:blur(14px); }
         .header-user-actions { display:flex; align-items:center; gap:10px; min-width:0; }
         .header-profile { width:52px; height:52px; border:2px solid rgba(201,168,76,.55); border-radius:50%; padding:2px; background:#fff; overflow:hidden; cursor:pointer; flex:0 0 auto; box-shadow:0 3px 12px rgba(201,168,76,.18); }
         .header-profile img { width:100%; height:100%; display:block; object-fit:cover; border-radius:50%; }
@@ -36,6 +36,7 @@
         .logo-mark:before { content:''; position:absolute; inset:2px; border:1px solid rgba(201,168,76,.32); border-radius:13px; transform:rotate(45deg); background:linear-gradient(145deg,rgba(201,168,76,.12),rgba(232,213,163,.04)); }
         .logo-mark i { position:relative; filter:drop-shadow(0 2px 3px rgba(201,168,76,.25)); }
         .logo-text { font-size:1.18rem; font-weight:900; letter-spacing:.2px; background:linear-gradient(135deg,#a77b27,#dfc477,#8d6825); -webkit-background-clip:text; -webkit-text-fill-color:transparent; white-space:nowrap; }
+        body.home-active .app-header{display:flex}
         @media(max-width:380px){.app-header{padding:9px 10px;gap:6px}.header-user-actions{gap:7px}.header-profile{width:46px;height:46px}.header-wallet{padding:4px 9px;gap:6px;font-size:15px}.logo-mark{width:32px;height:32px;font-size:21px}.logo-text{font-size:1.03rem}}
 
         .screen { display: none; animation: fadeIn 0.4s ease; padding: 20px; max-width: 600px; margin: 0 auto; }
@@ -252,6 +253,17 @@
         @media(max-height:700px){.login-card{padding:16px 20px}.login-mascot-wrap{width:135px;height:135px}.login-brand{font-size:1.9rem}.login-tagline{margin:5px 0 13px}}
         @media(prefers-reduced-motion:reduce){.login-gate::before,.login-gate::after,.login-mascot-wrap,.login-card{animation:none}}
 
+        .profile-showcase{position:relative;overflow:hidden;margin:4px 0 18px;padding:20px 18px 18px;border-radius:24px;background:linear-gradient(155deg,#18243e,#344d76 58%,#c9a84c);color:#fff;box-shadow:0 12px 30px rgba(30,48,78,.2)}
+        .profile-showcase:before{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff20;border-radius:50%;top:-115px;left:-65px;box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff06}
+        .profile-showcase-top{position:relative;display:flex;align-items:center;gap:15px;min-height:150px}
+        .profile-avatar-art{width:138px;height:158px;object-fit:contain;align-self:flex-end;filter:drop-shadow(0 8px 9px #0005)}
+        .profile-identity{min-width:0;flex:1;text-align:right}
+        .profile-identity h2{font-size:22px;font-weight:900;margin-bottom:8px;overflow-wrap:anywhere}
+        .profile-country{font-size:14px;color:#f5e7bd;margin-bottom:14px}
+        .profile-account-id{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:10px;background:#ffffff18;color:#f6f2e8;font-size:12px;direction:ltr}
+        .profile-photo-small{position:absolute;top:0;left:0;width:52px;height:52px;border:2px solid #ffffffaa;border-radius:50%;object-fit:cover;background:#fff}
+        .profile-avatar-note{position:relative;margin-top:8px;color:#ffffffb8;font-size:11px;text-align:center}
+        .profile-hero{display:none}
         .profile-menu{max-width:560px;margin:0 auto;padding:8px 0 30px}
         .profile-hero{background:linear-gradient(135deg,#32106f,#7925d5 58%,#f0b928);color:#fff;border-radius:24px;padding:24px 20px;margin:8px 0 18px;box-shadow:0 12px 28px #6424a533}
         .profile-hero i{font-size:34px;margin-bottom:8px}.profile-hero h2{margin:0 0 4px;font-size:23px}.profile-hero p{opacity:.85;font-size:13px}
@@ -262,7 +274,7 @@
         .logout-action{background:linear-gradient(135deg,#e74c3c,#b92727)!important;color:#fff!important}
     </style>
 </head>
-<body>
+<body class="home-active">
 
     <!-- Premium sign-in screen: shown until Firebase confirms an authenticated user -->
     <section id="loginGate" class="login-gate" aria-label="تسجيل الدخول إلى We Guys">
@@ -556,7 +568,14 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
     <div id="screenProfile" class="screen">
       <div class="profile-menu">
-        <div class="profile-hero"><i class="fas fa-user-astronaut"></i><h2 data-ar="أنا" data-en="My profile">أنا</h2><p data-ar="حسابك وكل ما يخص تجربتك في We Guys" data-en="Your account and your We Guys experience">حسابك وكل ما يخص تجربتك في We Guys</p></div>
+        <section class="profile-showcase" aria-label="ملفك الشخصي">
+          <div class="profile-showcase-top">
+            <img id="profileAvatarArt" class="profile-avatar-art" alt="الأفاتار الخاص بك">
+            <div class="profile-identity"><h2 id="profileDisplayName">مستخدم We Guys</h2><div class="profile-country" id="profileCountry">🇪🇬 مصر</div><div class="profile-account-id"><i class="far fa-copy"></i><span>ID: <b id="profileAccountId">00000000</b></span></div></div>
+            <img id="profilePhotoSmall" class="profile-photo-small" alt="صورتك الشخصية" style="display:none">
+          </div>
+          <div class="profile-avatar-note">أفاتارك الخاص في We Guys · تخصيص الشكل هنضيفه في مكان مستقل</div>
+        </section>
         <div class="profile-menu-list">
           <button class="profile-menu-item" onclick="openProfilePage('settings')"><span class="menu-ico"><i class="fas fa-sliders-h"></i></span><span data-ar="الإعدادات" data-en="Settings">الإعدادات</span><i class="fas fa-chevron-left menu-arrow"></i></button>
           <button class="profile-menu-item" onclick="openProfilePage('language')"><span class="menu-ico"><i class="fas fa-globe"></i></span><span data-ar="اللغة" data-en="Language">اللغة</span><i class="fas fa-chevron-left menu-arrow"></i></button>
@@ -678,6 +697,7 @@
         function showScreen(screenId) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(screenId).classList.add('active');
+            document.body.classList.toggle('home-active', screenId === 'screenHome');
             window.scrollTo(0, 0);
         }
 
@@ -1649,6 +1669,23 @@
                 persistGameLibrary(); renderGameLibrary();
             }, error => console.warn('Games sync:', error));
         }
+        function makeWeGuysAccountId(uid){
+            let hash=2166136261; for(let i=0;i<uid.length;i++){hash^=uid.charCodeAt(i);hash=Math.imul(hash,16777619);}
+            return String((hash>>>0)%90000000+10000000);
+        }
+        function updateWeGuysProfile(user){
+            if(!user)return;
+            const name=user.displayName || (user.isAnonymous?'زائر We Guys':'مستخدم We Guys');
+            const id=makeWeGuysAccountId(user.uid || 'guest');
+            const seed=encodeURIComponent(user.uid || id);
+            const avatar='https://api.dicebear.com/9.x/adventurer/svg?seed='+seed+'&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf';
+            const art=document.getElementById('profileAvatarArt'); if(art)art.src=avatar;
+            const title=document.getElementById('profileDisplayName'); if(title)title.textContent=name;
+            const account=document.getElementById('profileAccountId'); if(account)account.textContent=id;
+            const photo=document.getElementById('profilePhotoSmall');
+            if(photo){if(user.photoURL){photo.src=user.photoURL;photo.style.display='block';}else{photo.removeAttribute('src');photo.style.display='none';}}
+            const country=document.getElementById('profileCountry'); if(country)country.textContent='🇪🇬 مصر';
+        }
         function updateWeGuysHeader(user){
             const photo=document.getElementById('headerUserPhoto');
             const fallback=document.getElementById('headerUserFallback');
@@ -1662,6 +1699,7 @@
         }
         window.weGuysAuth.onAuthStateChanged(async user => {
             updateWeGuysHeader(user);
+            updateWeGuysProfile(user);
             const adminBtn=document.getElementById('adminNavBtn');
             const mainNav=document.getElementById('mainBottomNav');
             const status=document.getElementById('authStatus');
