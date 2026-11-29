@@ -717,7 +717,8 @@ body:not(.home-active) .app-header { display:none !important; }
     </nav>
     <span id="authStatus" style="display:none;"></span>
 
-    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script>
         // ===== اللهو الخفي: واجهات الغرف داخل اللعبة =====
         const hgRoom = {active:false, owner:true, seats:6, players:[], mic:false, password:'', roomId:''};
         function hgShowRoomOptions(){
@@ -804,7 +805,7 @@ body:not(.home-active) .app-header { display:none !important; }
             hgCloseSettings();showScreen('screenSetup');
         }
 
-</script>
+    </script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
     <div id="screenProfile" class="screen">
