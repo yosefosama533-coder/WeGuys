@@ -555,7 +555,7 @@
 
     <!-- Main bottom navigation: visible to every signed-in user -->
     <nav class="bottom-nav" id="mainBottomNav" aria-label="القائمة الرئيسية">
-        <button type="button" data-nav="profile" onclick="navigateMain('profile')"><i class="far fa-user"></i><span>أنا</span></button>
+        <button type="button" data-nav="me" onclick="navigateMain('me')"><i class="far fa-user"></i><span>أنا</span></button>
         <button type="button" data-nav="discover" onclick="navigateMain('discover')"><i class="far fa-compass"></i><span>الاكتشاف</span></button>
         <button type="button" data-nav="messages" onclick="navigateMain('messages')"><i class="far fa-comments"></i><span>الرسائل</span></button>
         <button type="button" data-nav="rooms" onclick="navigateMain('rooms')"><i class="fas fa-headphones-alt"></i><span>الغرف الصوتية</span></button>
@@ -576,6 +576,11 @@
           </div>
           <div class="profile-avatar-note">أفاتارك الخاص في We Guys · تخصيص الشكل هنضيفه في مكان مستقل</div>
         </section>
+      </div>
+    </div>
+    <div id="screenMe" class="screen">
+      <div class="profile-menu">
+        <div class="profile-hero"><i class="fas fa-user-circle"></i><h2 data-ar="أنا" data-en="Me">أنا</h2><p data-ar="إعدادات حسابك وخدماتك" data-en="Your account and services">إعدادات حسابك وخدماتك</p></div>
         <div class="profile-menu-list">
           <button class="profile-menu-item" onclick="openProfilePage('settings')"><span class="menu-ico"><i class="fas fa-sliders-h"></i></span><span data-ar="الإعدادات" data-en="Settings">الإعدادات</span><i class="fas fa-chevron-left menu-arrow"></i></button>
           <button class="profile-menu-item" onclick="openProfilePage('language')"><span class="menu-ico"><i class="fas fa-globe"></i></span><span data-ar="اللغة" data-en="Language">اللغة</span><i class="fas fa-chevron-left menu-arrow"></i></button>
@@ -587,11 +592,11 @@
         </div>
       </div>
     </div>
-    <div id="screenProfileSettings" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('profile')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="الإعدادات" data-en="Settings">الإعدادات</h2><div class="setup-card"><div class="profile-option"><span data-ar="اللغة" data-en="Language">اللغة</span><button onclick="openProfilePage('language')" data-ar="تغيير اللغة" data-en="Change language">تغيير اللغة</button></div><div class="profile-option"><span data-ar="حالة الحساب" data-en="Account status">حالة الحساب</span><span data-ar="نشط" data-en="Active">نشط</span></div></div></div></div>
-    <div id="screenProfileLanguage" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('profile')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="اختيار اللغة" data-en="Choose language">اختيار اللغة</h2><div class="setup-card"><div class="profile-option"><span>🇪🇬 العربية</span><button onclick="setAppLanguage('ar')">اختيار</button></div><div class="profile-option"><span>🇬🇧 English</span><button onclick="setAppLanguage('en')">Select</button></div></div></div></div>
-    <div id="screenProfileVisitors" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('profile')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="سجل الزائرين" data-en="Visitor history">سجل الزائرين</h2><div class="setup-card"><p data-ar="سيظهر هنا سجل الزيارات المرتبط بحسابك عند تفعيل نظام الملفات الشخصية." data-en="Your account visit history will appear here when profiles are enabled.">سيظهر هنا سجل الزيارات المرتبط بحسابك عند تفعيل نظام الملفات الشخصية.</p></div></div></div>
-    <div id="screenProfileSupport" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('profile')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="خدمة العملاء" data-en="Customer support">خدمة العملاء</h2><div class="setup-card"><p data-ar="تواصل مع فريق We Guys للمساعدة." data-en="Contact the We Guys team for help.">تواصل مع فريق We Guys للمساعدة.</p><p data-ar="سيتم ربط وسيلة التواصل بفريق الدعم لاحقًا." data-en="A contact channel for the support team will be added later.">سيتم ربط وسيلة التواصل بفريق الدعم لاحقًا.</p></div></div></div>
-    <div id="screenProfileContributors" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('profile')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="المساهمون" data-en="Contributors">المساهمون</h2><div class="setup-card"><p data-ar="شكرًا لكل من يساهم في تطوير مجتمع We Guys. سيتم عرض أسماء المساهمين هنا." data-en="Thanks to everyone helping build the We Guys community. Contributor names will appear here.">شكرًا لكل من يساهم في تطوير مجتمع We Guys. سيتم عرض أسماء المساهمين هنا.</p></div></div></div>
+    <div id="screenProfileSettings" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('me')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="الإعدادات" data-en="Settings">الإعدادات</h2><div class="setup-card"><div class="profile-option"><span data-ar="اللغة" data-en="Language">اللغة</span><button onclick="openProfilePage('language')" data-ar="تغيير اللغة" data-en="Change language">تغيير اللغة</button></div><div class="profile-option"><span data-ar="حالة الحساب" data-en="Account status">حالة الحساب</span><span data-ar="نشط" data-en="Active">نشط</span></div></div></div></div>
+    <div id="screenProfileLanguage" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('me')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="اختيار اللغة" data-en="Choose language">اختيار اللغة</h2><div class="setup-card"><div class="profile-option"><span>🇪🇬 العربية</span><button onclick="setAppLanguage('ar')">اختيار</button></div><div class="profile-option"><span>🇬🇧 English</span><button onclick="setAppLanguage('en')">Select</button></div></div></div></div>
+    <div id="screenProfileVisitors" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('me')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="سجل الزائرين" data-en="Visitor history">سجل الزائرين</h2><div class="setup-card"><p data-ar="سيظهر هنا سجل الزيارات المرتبط بحسابك عند تفعيل نظام الملفات الشخصية." data-en="Your account visit history will appear here when profiles are enabled.">سيظهر هنا سجل الزيارات المرتبط بحسابك عند تفعيل نظام الملفات الشخصية.</p></div></div></div>
+    <div id="screenProfileSupport" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('me')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="خدمة العملاء" data-en="Customer support">خدمة العملاء</h2><div class="setup-card"><p data-ar="تواصل مع فريق We Guys للمساعدة." data-en="Contact the We Guys team for help.">تواصل مع فريق We Guys للمساعدة.</p><p data-ar="سيتم ربط وسيلة التواصل بفريق الدعم لاحقًا." data-en="A contact channel for the support team will be added later.">سيتم ربط وسيلة التواصل بفريق الدعم لاحقًا.</p></div></div></div>
+    <div id="screenProfileContributors" class="screen"><div class="profile-subpage"><button class="back-btn" onclick="navigateMain('me')" data-ar="رجوع" data-en="Back">← رجوع</button><h2 class="section-title" data-ar="المساهمون" data-en="Contributors">المساهمون</h2><div class="setup-card"><p data-ar="شكرًا لكل من يساهم في تطوير مجتمع We Guys. سيتم عرض أسماء المساهمين هنا." data-en="Thanks to everyone helping build the We Guys community. Contributor names will appear here.">شكرًا لكل من يساهم في تطوير مجتمع We Guys. سيتم عرض أسماء المساهمين هنا.</p></div></div></div>
     <div id="screenDiscover" class="screen">
         <div class="nav-placeholder"><div class="nav-big-icon"><i class="far fa-compass"></i></div><h2>الاكتشاف</h2><p>اكتشف الألعاب والمحتوى الجديد</p></div>
     </div>
@@ -617,15 +622,15 @@
             document.documentElement.dir=isEnglish?'ltr':'rtl';
             document.body.dir=isEnglish?'ltr':'rtl';
             document.querySelectorAll('[data-ar][data-en]').forEach(el=>{el.textContent=isEnglish?el.dataset.en:el.dataset.ar;});
-            const navLabels={profile:['أنا','Me'],discover:['الاكتشاف','Discover'],messages:['الرسائل','Messages'],rooms:['الغرف الصوتية','Voice rooms'],home:['الرئيسية','Home']};
+            const navLabels={me:['أنا','Me'],discover:['الاكتشاف','Discover'],messages:['الرسائل','Messages'],rooms:['الغرف الصوتية','Voice rooms'],home:['الرئيسية','Home']};
             document.querySelectorAll('#mainBottomNav [data-nav]').forEach(btn=>{const pair=navLabels[btn.dataset.nav];if(pair)btn.querySelector('span').textContent=pair[isEnglish?1:0];});
             try{localStorage.setItem('weguys-language',lang);}catch(e){}
-            navigateMain('profile');
+            navigateMain('me');
         }
         function loadAppLanguage(){let lang='ar';try{lang=localStorage.getItem('weguys-language')||'ar';}catch(e){} if(lang==='en')setAppLanguage('en');}
 
         function navigateMain(section) {
-            const map = {home:'screenHome', profile:'screenProfile', discover:'screenDiscover', messages:'screenMessages', rooms:'screenRooms'};
+            const map = {home:'screenHome', me:'screenMe', profile:'screenProfile', discover:'screenDiscover', messages:'screenMessages', rooms:'screenRooms'};
             if (!map[section]) return;
             showScreen(map[section]);
             document.querySelectorAll('#mainBottomNav button').forEach(btn => btn.classList.toggle('active', btn.dataset.nav === section));
