@@ -269,6 +269,9 @@ body:not(.home-active) .app-header { display:none !important; }
         .profile-stat.level{background:linear-gradient(135deg,#ff8b55,#e95d42)}
         .profile-stat.charisma{background:linear-gradient(135deg,#36c9e8,#23a9d4)}
         .profile-stat i{font-size:13px}
+        .profile-personal-tags{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-right:112px;margin:0 0 3px}
+        .profile-personal-tag{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:3px 8px;background:#f1f3f8;color:#626b80;font-size:13px;font-weight:800;line-height:1.4;white-space:nowrap}
+        @media(max-width:380px){.profile-personal-tags{padding-right:98px}.profile-personal-tag{font-size:12px;padding:3px 6px}}
         .profile-account-id{display:inline-flex;align-items:center;gap:7px;padding:0;color:#9ba1af;font-size:14px;line-height:1.5;direction:ltr;background:transparent;white-space:nowrap;align-self:flex-start;margin-top:3px;margin-right:0}
         .profile-photo-small{position:absolute;z-index:4;top:auto;bottom:124px;right:22px;left:auto;width:88px;height:88px;border:4px solid #fff;border-radius:50%;object-fit:cover;background:linear-gradient(145deg,#24334f,#9b7a3e);box-shadow:0 6px 20px rgba(0,0,0,.18)}
         .profile-gear{position:absolute;z-index:6;top:18px;left:18px;width:44px;height:44px;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(30,48,76,.28);color:#fff;display:grid;place-items:center;font-size:19px;backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.12);cursor:pointer}
@@ -607,7 +610,7 @@ body:not(.home-active) .app-header { display:none !important; }
           <div class="profile-showcase-top">
             <button class="profile-gear" type="button" aria-label="إعدادات البروفايل" onclick="openProfileEdit()"><i class="fas fa-cog"></i></button>
             <img id="profileAvatarArt" class="profile-avatar-art" alt="الأفاتار الخاص بك">
-            <div class="profile-identity"><h2 id="profileDisplayName">مستخدم We Guys</h2><div class="profile-country" id="profileCountry">🇪🇬 مصر</div><div class="profile-stats"><span class="profile-stat level"><i class="fas fa-star"></i><span id="profileLevel">Lv. 1</span></span><span class="profile-stat charisma"><i class="fas fa-gem"></i><span id="profileCharisma">0 كاريزما</span></span></div><div class="profile-account-id"><i class="far fa-copy"></i><span>ID: <b id="profileAccountId">00000000</b></span></div></div>
+            <div class="profile-identity"><h2 id="profileDisplayName">مستخدم We Guys</h2><div class="profile-country" id="profileCountry">🇪🇬 مصر</div><div class="profile-stats"><span class="profile-stat level"><i class="fas fa-star"></i><span id="profileLevel">Lv. 1</span></span><span class="profile-stat charisma"><i class="fas fa-gem"></i><span id="profileCharisma">0 كاريزما</span></span></div><div class="profile-personal-tags"><span class="profile-personal-tag" id="profileGenderTag">⚧ غير محدد</span><span class="profile-personal-tag" id="profileZodiacTag">♈ البرج غير محدد</span></div><div class="profile-account-id"><i class="far fa-copy"></i><span>ID: <b id="profileAccountId">00000000</b></span></div></div>
             <img id="profilePhotoSmall" class="profile-photo-small" alt="صورتك الشخصية" style="display:none">
           </div>
           <div class="profile-avatar-note">أفاتارك الخاص في We Guys · تخصيص الشكل هنضيفه في مكان مستقل</div>
@@ -673,7 +676,7 @@ body:not(.home-active) .app-header { display:none !important; }
         function loadLocalProfile(){try{return JSON.parse(localStorage.getItem(profileDataStorageKey())||'{}')}catch(e){return {}}}
         async function saveProfileData(){
           const user=window.weGuysAuth?.currentUser;if(!user)return;
-          const data={displayName:currentProfileData.name||'',photoURL:currentProfileData.photoURL||'',gender:currentProfileData.gender||'',birthDate:currentProfileData.birthDate||'',country:currentProfileData.country||'مصر',countryFlag:currentProfileData.countryFlag||'🇪🇬',accountId:currentProfileData.accountId||makeWeGuysAccountId(user.uid),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+          const data={displayName:currentProfileData.name||'',photoURL:currentProfileData.photoURL||'',gender:currentProfileData.gender||'',birthDate:currentProfileData.birthDate||'',country:currentProfileData.country||'مصر',countryFlag:currentProfileData.countryFlag||'🇪🇬',accountId:currentProfileData.accountId||makeWeGuysAccountId(user.uid),birthDateChanges:Number(currentProfileData.birthDateChanges||0),birthDateLastChangedAt:Number(currentProfileData.birthDateLastChangedAt||0),countryLastChangedAt:Number(currentProfileData.countryLastChangedAt||0),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
           try{localStorage.setItem(profileDataStorageKey(),JSON.stringify(data));}catch(e){}
           try{await window.weGuysDb.collection('userProfiles').doc(user.uid).set(data,{merge:true});}
           catch(e){console.warn('Profile cloud save blocked; local profile saved.',e);}
@@ -688,7 +691,10 @@ body:not(.home-active) .app-header { display:none !important; }
           const account=document.getElementById('profileAccountId');if(account)account.textContent=id;
           const photo=currentProfileData.photoURL||user.photoURL||avatar;
           const small=document.getElementById('profilePhotoSmall');if(small){small.src=photo;small.style.display='block';}
+          const headerPhoto=document.getElementById('headerUserPhoto'),headerFallback=document.getElementById('headerUserFallback');if(headerPhoto&&headerFallback){headerPhoto.src=photo;headerPhoto.style.display='block';headerFallback.style.display='none';}
           const country=document.getElementById('profileCountry');if(country)country.textContent=(currentProfileData.countryFlag||'🇪🇬')+' '+(currentProfileData.country||'مصر');
+          const genderTag=document.getElementById('profileGenderTag');if(genderTag){const g=currentProfileData.gender||'';genderTag.textContent=g==='ذكر'?'♂ ذكر':g==='أنثى'?'♀ أنثى':'⚧ غير محدد';}
+          const zodiacTag=document.getElementById('profileZodiacTag');if(zodiacTag){const z=getZodiacSign(currentProfileData.birthDate);zodiacTag.textContent=z?z.symbol+' '+z.name:'♈ البرج غير محدد';}
           const ep=document.getElementById('editProfilePhoto');if(ep){ep.src=photo;ep.style.visibility='visible';}
           const en=document.getElementById('editProfileName');if(en)en.textContent=name;
           const eg=document.getElementById('editProfileGender');if(eg)eg.textContent=currentProfileData.gender||'غير محدد';
@@ -705,7 +711,15 @@ body:not(.home-active) .app-header { display:none !important; }
         function chooseProfilePhoto(){document.getElementById('profilePhotoPicker')?.click();}
         function resizeProfileImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,512/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.78));};img.onerror=reject;img.src=reader.result;};reader.onerror=reject;reader.readAsDataURL(file);});}
         async function handleProfilePhoto(event){const file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){alert('اختار صورة صحيحة');return;}try{currentProfileData.photoURL=await resizeProfileImage(file);await saveProfileData();}catch(e){alert('تعذر تحميل الصورة');}event.target.value='';}
+        function getZodiacSign(dateValue){
+          if(!dateValue)return null;const d=new Date(dateValue+'T12:00:00');if(Number.isNaN(d.getTime()))return null;const m=d.getMonth()+1,day=d.getDate();
+          const signs=[['الجدي','♑',1,19],['الدلو','♒',2,18],['الحوت','♓',3,20],['الحمل','♈',4,19],['الثور','♉',5,20],['الجوزاء','♊',6,20],['السرطان','♋',7,22],['الأسد','♌',8,22],['العذراء','♍',9,22],['الميزان','♎',10,22],['العقرب','♏',11,21],['القوس','♐',12,21],['الجدي','♑',12,31]];
+          let sign;if(m===12&&day>=22)sign=signs[12];else sign=signs.find(x=>(m<x[2])||(m===x[2]&&day<=x[3]));if(!sign)sign=signs[11];return {name:sign[0],symbol:sign[1]};
+        }
+        function addOneCalendarMonth(date){const d=new Date(date);d.setMonth(d.getMonth()+1);return d;}
         function editProfileField(field){
+          if(field==='country'&&currentProfileData.countryLastChangedAt){const next=addOneCalendarMonth(new Date(currentProfileData.countryLastChangedAt));if(Date.now()<next.getTime()){alert('تقدر تغيّر المنطقة مرة واحدة كل شهر.');return;}}
+          if(field==='birthDate'&&Number(currentProfileData.birthDateChanges||0)>=3){alert('وصلت للحد الأقصى لتعديل تاريخ الميلاد (3 مرات لكل حساب).');return;}
           profileFieldEditing=field;const title=document.getElementById('profileFieldTitle'),box=document.getElementById('profileFieldControl');box.innerHTML='';
           if(field==='name'){title.textContent='تعديل الاسم';const i=document.createElement('input');i.id='profileFieldInput';i.maxLength=32;i.value=currentProfileData.name||window.weGuysAuth.currentUser?.displayName||'';i.placeholder='اكتب اسمك';box.append(i);}
           if(field==='gender'){title.textContent='اختيار الجنس';const sel=document.createElement('select');sel.id='profileFieldInput';[['','غير محدد'],['ذكر','ذكر'],['أنثى','أنثى']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)});sel.value=currentProfileData.gender||'';box.append(sel);}
@@ -716,8 +730,8 @@ body:not(.home-active) .app-header { display:none !important; }
         function closeProfileFieldModal(){document.getElementById('profileFieldModal').classList.remove('open');profileFieldEditing='';}
         async function saveProfileField(){const v=document.getElementById('profileFieldInput')?.value;if(profileFieldEditing==='name'){if(!v.trim()){alert('اكتب الاسم');return;}currentProfileData.name=v.trim();try{await window.weGuysAuth.currentUser.updateProfile({displayName:v.trim()});}catch(e){}}
           if(profileFieldEditing==='gender')currentProfileData.gender=v;
-          if(profileFieldEditing==='birthDate')currentProfileData.birthDate=v;
-          if(profileFieldEditing==='country'){const c=WE_GUYS_COUNTRIES.find(x=>x[0]===v);currentProfileData.country=v;currentProfileData.countryFlag=c?.[1]||'🌍';}
+          if(profileFieldEditing==='birthDate'){if(v!==currentProfileData.birthDate){if(Number(currentProfileData.birthDateChanges||0)>=3){alert('وصلت للحد الأقصى لتعديل تاريخ الميلاد.');return;}currentProfileData.birthDateChanges=Number(currentProfileData.birthDateChanges||0)+1;currentProfileData.birthDateLastChangedAt=Date.now();currentProfileData.birthDate=v;}}
+          if(profileFieldEditing==='country'){if(v!==currentProfileData.country){if(currentProfileData.countryLastChangedAt){const next=addOneCalendarMonth(new Date(currentProfileData.countryLastChangedAt));if(Date.now()<next.getTime()){alert('تقدر تغيّر المنطقة مرة واحدة كل شهر.');return;}}const c=WE_GUYS_COUNTRIES.find(x=>x[0]===v);currentProfileData.country=v;currentProfileData.countryFlag=c?.[1]||'🌍';currentProfileData.countryLastChangedAt=Date.now();}}
           closeProfileFieldModal();await saveProfileData();
         }
         function showPersonalQr(){const modal=document.getElementById('profileQrModal'),target=document.getElementById('personalQrCanvas');target.innerHTML='';const id=currentProfileData.accountId||document.getElementById('profileAccountId')?.textContent||'';const payload='weguys://user/'+id;
