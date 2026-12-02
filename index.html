@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b1b">
+<title>MICRO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+:root{--bg:#080b19;--panel:#121b33;--line:#39496d;--gold:#f2d28a;--purple:#9b6cff;--muted:#aab5cf;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25204b,#090b19 65%);color:#f7f4ff;font-family:Cairo,Arial,sans-serif;min-height:100vh}
+main{width:min(1050px,96%);margin:auto;padding:18px 0 40px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.logo{font-size:32px;font-weight:900;letter-spacing:5px;color:var(--gold);text-shadow:0 0 20px #a77cff88}.tag{color:var(--muted);font-size:12px}
+.panel{background:linear-gradient(145deg,#171f3c,#0e1429);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 16px 40px #0007}.hidden{display:none!important}h1,h2,h3,p{margin-top:0}h2{font-size:23px;margin-bottom:8px}.muted{color:var(--muted)}label{display:block;margin:10px 0 5px}input,select{background:#080e20;border:1px solid #45577d;color:white;padding:11px 13px;border-radius:10px;font:inherit;width:100%}
+button{border:1px solid #6d5b91;border-radius:11px;padding:10px 15px;background:#28234b;color:white;font:700 14px Cairo;cursor:pointer}button.primary{background:linear-gradient(120deg,#f1d58f,#b58a4d);color:#171323;border:0}button:disabled{opacity:.35;cursor:not-allowed}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}.player{border:1px solid #39496d;border-radius:12px;padding:10px;background:#0b1328}.player.active{border-color:var(--gold);box-shadow:0 0 15px #eacb7844}.player.dead{opacity:.35;text-decoration:line-through}.stats{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}.stat{background:#0a1125;border:1px solid #303f61;border-radius:10px;padding:8px 12px}.table{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0}.pile{width:145px;min-height:125px;border:1px dashed #8a76b5;border-radius:15px;display:grid;place-items:center;text-align:center;background:#0a1125;padding:10px}.pile strong{display:block;color:var(--gold);font-size:24px}.hand{display:flex;gap:9px;overflow-x:auto;padding:8px 2px 15px}.card{flex:0 0 112px;height:155px;border:1px solid #c6a96c;border-radius:14px;background:linear-gradient(155deg,#302653,#10182e 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;box-shadow:0 8px 20px #0007}.card .symbol{font-size:25px;color:var(--gold);font-weight:900}.card small{font-size:11px;color:#ddd4f6}.card button{margin-top:7px;padding:5px 8px;font-size:11px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.log{max-height:130px;overflow:auto;color:var(--muted);font-size:12px;line-height:1.9}.notice{padding:12px;border:1px solid #7762a8;background:#211b3b;border-radius:12px;margin:12px 0}.danger{color:var(--red)}footer{text-align:center;color:#7886a8;font-size:11px;margin-top:25px}
+@media(max-width:520px){.head{align-items:flex-start}.logo{font-size:26px}.card{flex-basis:100px;height:142px}}
+</style>
+</head>
+<body>
+<main>
+<header class="head"><div><div class="logo">MICRO</div><div class="tag">بطاقات • خداع • نجاة</div></div><div class="tag">نسخة اختبار محلية</div></header>
+
+<section id="setup" class="panel">
+<h2>ابدأ لعبة جديدة</h2>
+<p class="muted">اختَر عدد اللاعبين وأدخل أسماءهم. الحد الأقصى أربعة لاعبين.</p>
+<label>عدد اللاعبين</label><select id="count"><option value="2">2 لاعبين</option><option value="3">3 لاعبين</option><option value="4">4 لاعبين</option></select>
+<div id="names"></div>
+<div class="actions"><button class="primary" id="begin">إنشاء اللعبة وتوزيع الأوراق</button></div>
+</section>
+
+<section id="board" class="hidden">
+<div class="panel">
+<div class="row"><div><h2 id="turnTitle">الدور</h2><div class="muted" id="direction">الاتجاه: يمين</div></div><div class="stats"><span class="stat">كومة السحب: <b id="deckN">0</b></span><span class="stat">اللاعبون الباقون: <b id="aliveN">0</b></span></div></div>
+<div id="players" class="players"></div>
+<div class="table"><div class="pile"><div>كومة السحب</div><strong id="drawN">0</strong><small>اسحب من هنا</small></div><div class="pile"><div>آخر بطاقة مرمية</div><strong id="topCard">—</strong></div></div>
+<div class="actions"><button class="primary" id="drawBtn">اسحب بطاقة</button><button id="endTurnBtn">إنهاء دوري</button><button id="restartBtn">إعادة اللعبة</button></div>
+<div id="prompt" class="notice hidden"></div>
+</div>
+<div class="panel"><h3 id="handTitle">أوراق اللاعب</h3><div id="hand" class="hand"></div><p class="muted" id="hint">اختر بطاقة من يدك لتنفيذها.</p></div>
+<div class="panel"><h3>سجل الأحداث</h3><div id="log" class="log"></div></div>
+</section>
+<footer>MICRO — نموذج اختبار محلي، لا يتصل بالإنترنت</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let G=null;
+const labels={magic_draw:n=>`يد سحرية سحب ×${n}`,magic_discard:n=>`يد سحرية رمي ×${n}`,skip:()=>"تخطي",reverse:()=>"عكس الاتجاه",virus:()=>"فيروس",protection:()=>"حماية",reveal:()=>"كشف",exchange:()=>"تبادل",super_virus:()=>"فيروس خارق",letter:c=>`حرف ${c}`};
+function card(type,extra={}){return{id:crypto.randomUUID(),type,...extra}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeDeck(n){let d=[];for(let x of [1,2,4]){for(let i=0;i<4;i++)d.push(card("magic_draw",{amount:x}));for(let i=0;i<4;i++)d.push(card("magic_discard",{amount:x}))}for(let i=0;i<5;i++)d.push(card("skip"));for(let i=0;i<4;i++)d.push(card("reverse"));for(let i=0;i<n-1;i++)d.push(card("virus"));for(let i=0;i<6-n;i++)d.push(card("protection"));for(let i=0;i<3;i++)d.push(card("reveal"));for(let i=0;i<3;i++)d.push(card("exchange"));d.push(card("super_virus"));for(let c of "MICRO")d.push(card("letter",{letter:c}));return shuffle(d)}
+function addLog(t){G.log.unshift(t);$("log").innerHTML=G.log.slice(0,35).map(x=>"• "+x).join("<br>")}
+function alive(){return G.players.filter(p=>p.alive)}
+function current(){return G.players[G.turn]}
+function nextIndex(from=G.turn,steps=1){let i=from;for(let s=0;s<steps;s++){do{i=(i+G.dir+G.players.length)%G.players.length}while(!G.players[i].alive)}return i}
+function start(){let n=+$("count").value;let ps=[];for(let i=0;i<n;i++){let name=$("name"+i).value.trim()||`لاعب ${i+1}`;ps.push({id:i,name,hand:[card("protection")],alive:true})}let d=makeDeck(n);for(let p of ps)while(p.hand.length<5)p.hand.push(d.pop());G={players:ps,deck:d,discard:[],turn:0,dir:1,log:[],pending:null,awaiting:null,over:false};addLog("بدأت المباراة. كل لاعب معه خمس أوراق بينها حماية.");$("setup").classList.add("hidden");$("board").classList.remove("hidden");render()}
+function nameCard(c){return c.type==="magic_draw"||c.type==="magic_discard"?labels[c.type](c.amount):c.type==="letter"?labels.letter(c.letter):labels[c.type]()}
+function render(){if(!G)return;let p=current();$("turnTitle").textContent=G.over?"انتهت المباراة":`الدور: ${p.name}`;$("direction").textContent="الاتجاه: "+(G.dir===1?"يمين":"شمال");$("deckN").textContent=G.deck.length;$("drawN").textContent=G.deck.length;$("aliveN").textContent=alive().length;$("topCard").textContent=G.discard.length?nameCard(G.discard.at(-1)):"—";$("players").innerHTML=G.players.map(x=>`<div class="player ${x.id===p.id?"active":""} ${!x.alive?"dead":""}"><b>${esc(x.name)}</b><br><small>${x.alive?x.hand.length+" أوراق":"خارج اللعبة"}</small></div>`).join("");$("handTitle").textContent="أوراق "+p.name;$("hand").innerHTML=p.hand.map(c=>`<div class="card"><div class="symbol">${symbol(c)}</div><small>${esc(nameCard(c))}</small><button ${G.over||G.awaiting||!p.alive?"disabled":""} onclick="play('${c.id}')">استخدم</button></div>`).join("");$("drawBtn").disabled=G.over||!!G.awaiting||!p.alive;$("endTurnBtn").disabled=G.over||!!G.awaiting;$("prompt").classList.toggle("hidden",!G.awaiting);$("prompt").textContent=G.awaiting?.text||""}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function symbol(c){return ({magic_draw:"⇣",magic_discard:"⇡",skip:"⏭",reverse:"⇄",virus:"☣",protection:"🛡",reveal:"◉",exchange:"⇆",super_virus:"☣!",letter:c.letter})[c.type]||"?"}
+function removeCard(p,c){p.hand=p.hand.filter(x=>x.id!==c.id);G.discard.push(c)}
+function finishIfWon(){let p=current();if("MICRO".split("").every(ch=>p.hand.some(c=>c.type==="letter"&&c.letter===ch))){G.over=true;addLog(`${p.name} جمع حروف MICRO وفاز وحده! جميع اللاعبين الآخرين خاسرون.`);alert(`${p.name} فاز بتجميع MICRO!`);return true}if(alive().length===1){G.over=true;alert(`${alive()[0].name} هو آخر لاعب باقٍ وفاز!`);addLog(`${alive()[0].name} فاز بالنجاة.`);return true}return false}
+function advance(steps=1){if(G.over)return;G.turn=nextIndex(G.turn,steps);render();finishIfWon();render()}
+function play(id){if(G.over||G.awaiting)return;let p=current(),c=p.hand.find(x=>x.id===id);if(!c)return;
+if(c.type==="protection"||c.type==="virus"){alert("الحماية لا تستخدم اختيارياً، والفيروس لا يُلعب من اليد.");return}
+if(c.type==="magic_draw"||c.type==="magic_discard"){removeCard(p,c);G.pending={kind:c.type,amount:c.amount,source:p.id};G.awaiting={text:`تأثير متراكم: ${c.type==="magic_draw"?"سحب":"رمي"} ${c.amount}. اختر نفسك لتحمل التأثير أو وجّهه للاعب آخر، ويمكنه إضافة بطاقة من النوع نفسه.` ,kind:"stack",target:p.id};addLog(`${p.name} بدأ تأثير ${nameCard(c)}.`);chooseStack();return}
+if(c.type==="skip"){removeCard(p,c);addLog(`${p.name} استخدم التخطي.`);advance(2);return}
+if(c.type==="reverse"){removeCard(p,c);G.dir*=-1;addLog(`${p.name} عكس اتجاه اللعب وينتهي دوره.`);advance(1);return}
+if(c.type==="letter"){removeCard(p,c);addLog(`${p.name} احتفظ بحرف ${c.letter} في يده.`);if(finishIfWon())return;advance();return}
+if(c.type==="reveal"){removeCard(p,c);let idx=G.deck.findIndex(x=>x.type==="virus");alert(idx<0?"لا توجد بطاقة فيروس متبقية في كومة السحب.":`أقرب فيروس يبعد ${idx+1} بطاقة من أعلى الكومة.`);addLog(`${p.name} استخدم الكشف (معلومة خاصة له).`);advance();return}
+if(c.type==="exchange"){removeCard(p,c);G.awaiting={kind:"exchange",text:"اختر لاعباً للتبادل."};$("prompt").textContent=G.awaiting.text;G.players.filter(x=>x.alive&&x.id!==p.id).forEach(x=>{let b=document.createElement("button");b.textContent=x.name;b.onclick=()=>{if(!x.hand.length)return;let give=p.hand[0],take=x.hand[Math.floor(Math.random()*x.hand.length)];p.hand=p.hand.filter(z=>z.id!==give.id);x.hand=x.hand.filter(z=>z.id!==take.id);p.hand.push(take);x.hand.push(give);G.awaiting=null;addLog(`${p.name} تبادل ورقة عشوائية مع ${x.name}.`);advance()};$("prompt").appendChild(b)});return}
+if(c.type==="super_virus"){removeCard(p,c);let targets=G.players.filter(x=>x.alive&&x.id!==p.id);if(!targets.length){advance();return}G.awaiting={kind:"super",text:"اختر لاعباً لإجباره على سحب أقرب فيروس."};targets.forEach(x=>{let b=document.createElement("button");b.textContent=x.name;b.onclick=()=>{let idx=G.deck.findIndex(z=>z.type==="virus");if(idx<0){addLog("لا يوجد فيروس في الكومة.");G.awaiting=null;advance();return}let v=G.deck.splice(idx,1)[0];resolveVirus(x,v);G.awaiting=null;advance()};$("prompt").appendChild(b)});return}
+}
+function chooseStack(){let box=$("prompt");box.innerHTML=esc(G.awaiting.text);for(let p of G.players.filter(x=>x.alive)){let b=document.createElement("button");b.textContent=p.id===current().id?"أتحمل أنا":`وجّه إلى ${p.name}`;b.onclick=()=>{if(p.id===current().id){let amount=G.pending.amount;if(G.pending.kind==="magic_draw"){for(let i=0;i<amount&&G.deck.length;i++)p.hand.push(G.deck.pop())}else{for(let i=0;i<amount&&p.hand.length;i++){let j=+prompt(`اختر رقم الورقة التي سترميها من ${p.name}: 1 إلى ${p.hand.length}`)-1;if(j>=0&&j<p.hand.length)G.discard.push(p.hand.splice(j,1)[0])}}G.pending=null;G.awaiting=null;addLog(`${p.name} تحمّل التأثير.`);advance();return}
+let matching=p.hand.filter(c=>c.type===G.pending.kind);if(matching.length){G.awaiting={text:`${p.name}: يمكنك إضافة بطاقة مناسبة أو تحمّل ${G.pending.amount}.`,kind:"respond",target:p.id};box.innerHTML=esc(G.awaiting.text);for(let c of matching){let x=document.createElement("button");x.textContent="أضف "+nameCard(c);x.onclick=()=>{removeCard(p,c);G.pending.amount+=c.amount;G.awaiting={text:`أصبح الإجمالي ${G.pending.amount}. اختر لاعباً تالياً أو تحمّل التأثير.`,kind:"stack",target:p.id};chooseStackFor(p);};box.appendChild(x)}let take=document.createElement("button");take.textContent="أتحمل التأثير";take.onclick=()=>{if(G.pending.kind==="magic_draw"){for(let i=0;i<G.pending.amount&&G.deck.length;i++)p.hand.push(G.deck.pop())}else{for(let i=0;i<G.pending.amount&&p.hand.length;i++)p.hand.pop()}G.pending=null;G.awaiting=null;addLog(`${p.name} تحمّل ${G.pending?.amount||"التأثير"}.`);advance()};box.appendChild(take)}else{if(G.pending.kind==="magic_draw"){for(let i=0;i<G.pending.amount&&G.deck.length;i++)p.hand.push(G.deck.pop())}else for(let i=0;i<G.pending.amount&&p.hand.length;i++)p.hand.pop();G.pending=null;G.awaiting=null;addLog(`${p.name} لم يمتلك بطاقة مناسبة ونفذ التأثير.`);advance()}};box.appendChild(b)}}
+function chooseStackFor(p){let box=$("prompt");box.innerHTML=esc(G.awaiting.text);for(let q of G.players.filter(x=>x.alive)){let b=document.createElement("button");b.textContent=q.id===p.id?"أتحمل أنا":`وجّه إلى ${q.name}`;b.onclick=()=>{if(q.id===p.id){let amt=G.pending.amount;if(G.pending.kind==="magic_draw")for(let i=0;i<amt&&G.deck.length;i++)p.hand.push(G.deck.pop());else for(let i=0;i<amt&&p.hand.length;i++)p.hand.pop();G.pending=null;G.awaiting=null;advance()}else{G.awaiting.target=q.id;chooseStackFor(q)}};box.appendChild(b)}}
+function resolveVirus(p,v){let protect=p.hand.findIndex(c=>c.type==="protection");if(protect>=0){p.hand.splice(protect,1);let pos=+prompt("نجوت بالحماية. اختر مكان إعادة الفيروس داخل كومة السحب (1 إلى "+(G.deck.length+1)+")")||1;G.deck.splice(Math.max(0,Math.min(G.deck.length,pos-1)),0,v);addLog(`${p.name} استخدم الحماية وأعاد الفيروس إلى مكان سري اختاره.`)}else{p.alive=false;addLog(`${p.name} سحب فيروساً بلا حماية وخرج من اللعبة. أوراقه خرجت معه.`);if(finishIfWon())return}}
+$("drawBtn").onclick=()=>{let p=current();if(!G.deck.length){alert("كومة السحب فارغة.");return}let c=G.deck.pop();addLog(`${p.name} سحب ${nameCard(c)}.`);if(c.type==="virus"){resolveVirus(p,c);if(!G.over)advance();render();return}p.hand.push(c);if(finishIfWon())return;advance()};
+$("endTurnBtn").onclick=()=>advance();$("restartBtn").onclick=()=>{if(confirm("بدء مباراة جديدة؟"))location.reload()};
+$("begin").onclick=start;
+function nameInputs(){let n=+$("count").value;$("names").innerHTML=Array.from({length:n},(_,i)=>`<label>اسم اللاعب ${i+1}</label><input id="name${i}" maxlength="18" placeholder="لاعب ${i+1}">`).join("")}
+$("count").onchange=nameInputs;nameInputs();
+</script>
+</body></html>
